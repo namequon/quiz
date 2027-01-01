@@ -344,6 +344,56 @@ junta('Karaokê',pares(`Legião Urbana:Faroeste Caboclo,Há Tempos,Quase Sem Que
  i=a.indexOf('Mickey Mouse'),j=a.indexOf('Steve (Minecraft)'),d=new Set([...a.slice(i,j+1),...soltos]);
  T.Desenhos=T.Personagens.filter(x=>d.has(x.split('|')[0]));T.Personagens=T.Personagens.filter(x=>!d.has(x.split('|')[0]))}
 
+T['Conhecimentos Gerais']=[
+'Quanto é 7 × 8?|56|cinquenta e seis',
+'Quanto é 144 ÷ 12?|12|doze',
+'Quanto é 15% de 200?|30|trinta',
+'Qual é a raiz quadrada de 81?|9|nove',
+'Quanto é 9 × 9 − 11?|70|setenta',
+'Quantos lados tem um hexágono?|6|seis',
+'Quanto é a metade de 250?|125|cento e vinte e cinco',
+'Quantos graus tem um ângulo reto?|90|noventa',
+'Quanto é 2 elevado a 5?|32|trinta e dois',
+'Quanto é 5 + 5 × 5?|30|trinta',
+'Quantos minutos há em três horas e meia?|210|duzentos e dez',
+'Quantos zeros tem um milhão?|6|seis',
+'Qual é a capital da Austrália?|Camberra|canberra',
+'Qual é a capital do Canadá?|Ottawa|otawa',
+'Qual é a capital do Japão?|Tóquio|tokyo',
+'Qual é a capital da Argentina?|Buenos Aires',
+'Qual é a capital da Bahia?|Salvador',
+'Qual é a capital do Amazonas?|Manaus',
+'Qual é o maior oceano do mundo?|Pacífico|oceano pacífico',
+'Qual é o maior país do mundo em área?|Rússia',
+'Em que continente fica o Egito?|África',
+'Qual cordilheira acompanha a costa oeste da América do Sul?|Andes|cordilheira dos andes',
+'Quantos estados tem o Brasil, sem contar o Distrito Federal?|26|vinte e seis',
+'Em que país fica a Torre de Pisa?|Itália',
+'Em que ano o Brasil declarou a Independência?|1822|mil oitocentos e vinte e dois',
+'Em que ano foi proclamada a República no Brasil?|1889|mil oitocentos e oitenta e nove',
+'Em que ano a Lei Áurea foi assinada?|1888|mil oitocentos e oitenta e oito',
+'Quem assinou a Lei Áurea?|Princesa Isabel|isabel',
+'Quem foi o primeiro presidente do Brasil?|Deodoro da Fonseca|deodoro|marechal deodoro',
+'Em que ano começou a Segunda Guerra Mundial?|1939|mil novecentos e trinta e nove',
+'Em que ano o homem pisou na Lua pela primeira vez?|1969|mil novecentos e sessenta e nove',
+'Qual povo antigo construiu as pirâmides de Gizé?|Egípcios|egípcio',
+'Em que ano caiu o Muro de Berlim?|1989|mil novecentos e oitenta e nove',
+'Quem comandou a primeira expedição portuguesa a chegar ao Brasil?|Pedro Álvares Cabral|cabral',
+'Qual é o maior planeta do Sistema Solar?|Júpiter',
+'Qual planeta é conhecido como Planeta Vermelho?|Marte',
+'Qual é a fórmula química da água?|H2O|h 2 o|agá dois ó',
+'Qual gás as plantas absorvem na fotossíntese?|Gás carbônico|dióxido de carbono|co2',
+'Qual é o maior órgão do corpo humano?|Pele',
+'Qual é o maior animal do planeta?|Baleia-azul',
+'Qual é o símbolo químico do ouro?|Au|a u',
+'Quem formulou a teoria da relatividade?|Einstein|albert einstein',
+'Quem escreveu Dom Casmurro?|Machado de Assis|machado',
+'Quem pintou a Mona Lisa?|Leonardo da Vinci|da vinci',
+'Quantas cores tem o arco-íris, na divisão tradicional?|7|sete',
+'Quantos jogadores um time de futebol tem em campo?|11|onze',
+'De quantos em quantos anos acontece a Copa do Mundo?|4|quatro|quatro anos',
+'Qual é o plural de cidadão?|Cidadãos'];
+
 let ac;
 function fx(p,ok,extra){
  if(ac)(ok?[523,659,784,1047]:[220,155]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*(ok?.11:.22);o.type=ok?'triangle':'sawtooth';o.frequency.value=f;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.3)});
@@ -454,7 +504,7 @@ function tv(){
  function count(){const v=Object.values(S.votes||{});close(v.filter(Boolean).length>v.length/2)}
  const foto=()=>q.k==='Celebridades'||q.k==='Personagens'||q.k==='Desenhos'||q.x.startsWith('img/');
  function ask(){
-  q=list[n];left=full=q.flash?5:foto()?30:20;paused=false;counts[q.id]=(counts[q.id]||0)+1;store('usadas',JSON.stringify(counts));done=false;audio?.pause();img=audio=last=holder=null;
+  q=list[n];left=full=q.flash?5:foto()||q.k==='Conhecimentos Gerais'?30:20;paused=false;counts[q.id]=(counts[q.id]||0)+1;store('usadas',JSON.stringify(counts));done=false;audio?.pause();img=audio=last=holder=null;
   msg='Quem souber, aperte o botão.';vote=null;
   ref.update({vote:null,votes:null,turn:null,answer:null,locked:null,state:{phase:'ask',n,k:q.k}});
   const cur=q,ok=()=>q===cur&&!done,fail=()=>{if(!ok()||vote||holder)return;quebradas.add(q.id);
@@ -481,9 +531,9 @@ function tv(){
   const andou=1-left/full,w=done?480:Math.round(foto()?100+andou*200:80+andou*140),t=el('canvas',{width:w,height:Math.max(1,Math.round(w*img.height/img.width))});
   t.getContext('2d').drawImage(img,0,0,t.width,t.height);x.imageSmoothingEnabled=false;x.drawImage(t,0,0,c.width,c.height)}
  function render(){
-  const title={Filmes:'Qual é o filme?',Jogos:'Qual é o jogo?',Personagens:'Quem é o personagem?',Desenhos:'Quem é o personagem do desenho ou game?',Celebridades:'Quem é?',Músicas:'Qual é a música ou quem canta?',Bandeiras:'De que país é a bandeira?',Karaokê:'Quando a música parar, cante o próximo verso!'}[q.k];
+  const title={Filmes:'Qual é o filme?',Jogos:'Qual é o jogo?',Personagens:'Quem é o personagem?',Desenhos:'Quem é o personagem do desenho ou game?',Celebridades:'Quem é?',Músicas:'Qual é a música ou quem canta?',Bandeiras:'De que país é a bandeira?',Karaokê:'Quando a música parar, cante o próximo verso!'}[q.k]||q.x;
   app.replaceChildren(rank(),el('p',{className:'perg'},el('small',{textContent:`Pergunta ${n+1} de ${list.length}`}),title),
-   !foto()&&(q.k==='Filmes'||q.k==='Jogos')?el('div',{className:'emoji',textContent:q.x}):q.k==='Músicas'||q.k==='Karaokê'?el('div',{className:'emoji'},'🎤 ',btn('Tocar do começo',()=>{if(audio){audio.currentTime=0;audio.play()}}),done&&q.k==='Karaokê'?btn('Ouvir a continuação',()=>{audio.currentTime=+q.r[1];audio.play()}):''):el('canvas',{id:'pic'}),
+   !foto()&&(q.k==='Filmes'||q.k==='Jogos')?el('div',{className:'emoji',textContent:q.x}):q.k==='Músicas'||q.k==='Karaokê'?el('div',{className:'emoji'},'🎤 ',btn('Tocar do começo',()=>{if(audio){audio.currentTime=0;audio.play()}}),done&&q.k==='Karaokê'?btn('Ouvir a continuação',()=>{audio.currentTime=+q.r[1];audio.play()}):''):q.k==='Conhecimentos Gerais'?'':el('canvas',{id:'pic'}),
    el('p',{id:'time',className:'tempo',textContent:left+' s'}),msg?el('p',{className:'msg',textContent:msg}):'',
    q.k==='Músicas'&&!done?el('div',{className:'row partes'},el('span',{className:'p',textContent:'🎵 Nome da música: 15 pts'}),el('span',{className:'p',textContent:'🎤 Cantor: 10 pts'})):'',
    vote?el('div',{className:'box'},el('p',{textContent:`🗳️ Votem no celular! ${S.players[vote.id]?.nome}: ${vote.text}. Resposta certa: ${vote.k?certa(vote.k):q.r[0]}`}),
