@@ -429,7 +429,7 @@ T['Novelas']=[
 'Qual é o nome do burro de Candinho em Êta Mundo Bom?|Policarpo'];
 
 T['Séries']=["Breaking Bad|Breaking Bad","Game of Thrones|Game of Thrones|guerra dos tronos","Stranger Things|Stranger Things","The Walking Dead|The Walking Dead","Friends|Friends","The Office|The Office","Dexter|Dexter","The Mentalist|The Mentalist|o mentalista","House|House|dr house","Lost|Lost","Prison Break|Prison Break","Supernatural|Supernatural|sobrenatural","Money Heist|La Casa de Papel|money heist","Wednesday|Wandinha|wednesday","The Big Bang Theory|The Big Bang Theory|big bang","Grey's Anatomy|Grey's Anatomy|greys anatomy","Vikings|Vikings","Peaky Blinders|Peaky Blinders","The Boys|The Boys","Squid Game|Round 6|squid game","Lucifer|Lucifer","Sherlock|Sherlock","The Vampire Diaries|The Vampire Diaries|diários de um vampiro","Everybody Hates Chris|Todo Mundo Odeia o Chris|everybody hates chris"];
-const GP='cachorro;gato;elefante;girafa;peixe;borboleta;cobra;pinguim;casa;castelo;ponte;igreja;praia;vulcão;arco-íris;sol;lua;estrela;chuva;árvore;flor;banana;melancia;pizza;sorvete;bolo;hambúrguer;carro;avião;navio;bicicleta;foguete;trem;helicóptero;violão;bola;pipa;óculos;relógio;chave;guarda-chuva;escada;cadeira;televisão;celular;geladeira;sereia;pirata;palhaço;fantasma;robô;dragão;coroa;futebol;pescaria;aniversário;casamento;dentista;bombeiro;astronauta'.split(';');
+const GC={'Variados':'cachorro;gato;elefante;girafa;peixe;borboleta;cobra;pinguim;casa;castelo;ponte;igreja;praia;vulcão;arco-íris;sol;lua;estrela;chuva;árvore;flor;banana;melancia;pizza;sorvete;bolo;hambúrguer;carro;avião;navio;bicicleta;foguete;trem;helicóptero;violão;bola;pipa;óculos;relógio;chave;guarda-chuva;escada;cadeira;televisão;celular;geladeira;sereia;pirata;palhaço;fantasma;robô;dragão;coroa;futebol;pescaria;aniversário;casamento;dentista;bombeiro;astronauta'.split(';'),'Animais':'cachorro;gato;elefante;girafa;leão;macaco;jacaré;tartaruga;coelho;cavalo;vaca;porco;baleia;tubarão;polvo;aranha;abelha;pato;coruja;canguru;zebra;sapo'.split(';'),'Alimentos':'banana;maçã;uva;abacaxi;melancia;cenoura;pizza;hambúrguer;cachorro-quente;sorvete;bolo;pão;queijo;ovo frito;brigadeiro;coxinha;pipoca;macarrão;pastel;milho;morango;sushi'.split(';'),'Filmes':'Titanic;Tubarão;Shrek;Frozen;Carros;Procurando Nemo;Homem-Aranha;Batman;Harry Potter;Toy Story;King Kong;Jurassic Park;Rei Leão;Matrix;Star Wars;Os Incríveis;Ratatouille;Up;Madagascar;Velozes e Furiosos'.split(';'),'Animes':'Naruto;Goku;Pikachu;Luffy;Sasuke;Kakashi;Vegeta;Sailor Moon;Totoro;Saitama;Tanjiro;Nezuko;Zoro;Gaara;Death Note;Dragon Ball;One Piece;Pokébola'.split(';'),'Objetos':'violão;bicicleta;óculos;relógio;chave;guarda-chuva;escada;cadeira;televisão;celular;geladeira;martelo;tesoura;lâmpada;mochila;vassoura;espelho;foguete;avião;navio'.split(';'),'Profissões':'bombeiro;dentista;astronauta;médico;professor;cozinheiro;policial;palhaço;pirata;pintor;cantor;jogador de futebol;fotógrafo;pescador;mágico;cabeleireiro;pedreiro;piloto'.split(';')},gsel=new Set(['Variados']);
 const traco=(x,t)=>{x.strokeStyle=t.c;x.lineWidth=t.w;x.lineCap=x.lineJoin='round';x.beginPath();x.moveTo(t.p[0],t.p[1]);for(let i=0;i<t.p.length;i+=2)x.lineTo(t.p[i],t.p[i+1]);x.stroke()};
 
 // perguntas extras
@@ -450,6 +450,18 @@ const M=s=>s.split(';');
 junta('Filmes',M(`🐝🎬|Bee Movie;🏜️🪱|Duna;🐧💃|Happy Feet;🦍🗽✈️|King Kong;🍫🏭🎩|A Fantástica Fábrica de Chocolate;🌪️👠🦁|O Mágico de Oz|mágico de oz;🕶️💊🐇|Matrix;✂️🖐️|Edward Mãos de Tesoura;🐕⏳🚉|Sempre ao Seu Lado;🏝️🏐|Náufrago;🧠😀😢|Divertida Mente|divertidamente;🎸💀🌼|Viva a Vida é uma Festa|viva|coco;👹🧅|Shrek;🦸‍♂️👨‍👩‍👧‍👦|Os Incríveis|incríveis;🐜🔍|Homem-Formiga;⚔️🏛️🐅|Gladiador`));
 junta('Jogos',M(`🗡️🛡️🧝|Zelda|the legend of zelda;🥷🐢|Tartarugas Ninja;🦊📦|Crash Bandicoot|crash;🐲🔥🟣|Spyro;👊🔥🐉|Mortal Kombat;🧟🏚️🔫|Resident Evil;🌫️🔪🏥|Silent Hill;🪓⚡👦|God of War;🏹🦕🤖|Horizon Zero Dawn|horizon;🤠🐎|Red Dead Redemption|red dead;🏗️🌆👥|SimCity;💎👨‍👩‍👧🏠|The Sims;🐔🛣️|Crossy Road;👑🏰🃏|Clash Royale;🔫🪂🏝️|Free Fire|fortnite|pubg`));
 junta('Desenhos',M(`Dora the Explorer|Dora|dora a aventureira;Ben Tennyson|Ben 10;Dexter (Dexter's Laboratory)|Dexter;Johnny Bravo|Johnny Bravo;Courage the Cowardly Dog|Coragem;Popeye|Popeye;Garfield|Garfield;Snoopy|Snoopy;Sonic the Hedgehog (character)|Sonic;Kirby (character)|Kirby;Donkey Kong (character)|Donkey Kong;Vegeta|Vegeta;Sailor Moon (character)|Sailor Moon;Phineas Flynn|Phineas;Finn the Human|Finn;Winnie-the-Pooh|Ursinho Pooh|pooh`));
+
+T['Personagens de Naruto']=['Uzumaki, Naruto|Naruto', 'Uchiha, Sasuke|Sasuke', 'Haruno, Sakura|Sakura', 'Hatake, Kakashi|Kakashi', 'Uchiha, Itachi|Itachi', 'Gaara|Gaara', 'Hyuuga, Hinata|Hinata', 'Nara, Shikamaru|Shikamaru', 'Rock Lee|Rock Lee|lee', 'Hyuuga, Neji|Neji', 'Jiraiya|Jiraiya|jiraya', 'Orochimaru|Orochimaru', 'Tsunade|Tsunade', 'Yamanaka, Ino|Ino', 'Akimichi, Chouji|Choji|chouji', 'Inuzuka, Kiba|Kiba', 'Aburame, Shino|Shino', 'Umino, Iruka|Iruka', 'Momochi, Zabuza|Zabuza', 'Haku|Haku', 'Temari|Temari', 'Kankurou|Kankuro', 'Maito, Gai|Gai|might guy|guy', 'Sarutobi, Asuma|Asuma', 'Yuuhi, Kurenai|Kurenai', 'Sarutobi, Hiruzen|Hiruzen|terceiro hokage|sarutobi', 'Yakushi, Kabuto|Kabuto', 'Tenten|Tenten', 'Sarutobi, Konohamaru|Konohamaru', 'Hoshigaki, Kisame|Kisame', 'Namikaze, Minato|Minato|quarto hokage'];
+const chaveNome=n=>n.toLowerCase().replace(/ou/g,'o').replace(/uu/g,'u').split(/[ ,]+/).filter(Boolean).sort().join(' ');
+let elenco;
+const elencoNaruto=()=>elenco||=fetch('https://api.jikan.moe/v4/anime/20/characters').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>d.data).catch(e=>{elenco=null;throw e});
+const naruto=n=>elencoNaruto().then(l=>l.find(c=>chaveNome(c.character.name)===chaveNome(n)).character.images.jpg.image_url);
+// completa o tema até 100 com os personagens mais populares (só na TV)
+const completaNaruto=()=>elencoNaruto().then(l=>{const t=T['Personagens de Naruto'],ja=new Set(t.map(v=>chaveNome(v.split('|')[0])));
+ for(const c of [...l].sort((a,b)=>(b.favorites||0)-(a.favorites||0))){if(t.length>=100)break;const n=c.character.name,img=c.character.images?.jpg?.image_url||'';
+  if(!img||img.includes('questionmark')||ja.has(chaveNome(n)))continue;const[fam,nome]=n.split(', ');ja.add(chaveNome(n));
+  t.push(nome?`${n}|${nome}|${nome} ${fam}`:`${n}|${n}`)}});
+if(!location.hash)completaNaruto().catch(()=>setTimeout(()=>completaNaruto().catch(()=>{}),5000));
 
 let ac;
 function fx(p,ok,extra){
@@ -513,36 +525,43 @@ function tv(){
     box('3. Temas',el('div',{className:'temas'},...Object.keys(T).map(k=>chip(k,pick.has(k),()=>{pick.has(k)?pick.delete(k):pick.add(k);lobby()})))),
     box('4. Opções',el('div',{className:'row'},sel,chip('Times',teams,()=>{teams=!teams;lobby()}),chip('⚡ Relâmpago no final',flash,()=>{flash=!flash;lobby()})))),
    btn('▶ Começar',start,{className:'go',disabled:!ps.length||!pick.size}),
-   btn('🎨 Desenhe e Adivinhe (2+ jogadores)',gartic,{className:'go',disabled:ps.length<2}),
+   btn('🎨 Desenhe e Adivinhe (2+ jogadores)',escolher,{className:'go',disabled:ps.length<2}),
    el('p',{textContent:wins?'🏆 Vitórias: '+wins:''}),
    btn('Encerrar sala',()=>{ref.off();ref.remove();store('sala','');location.reload()},{className:'off'}));
   new QRCode(qr,{text:url,width:200,height:200});
   startMusic();
  }
+ function escolher(){mode='draw';stopMusic();
+  app.replaceChildren(el('h1',{textContent:'🎨 Escolha os temas do desenho'}),
+   el('div',{className:'temas'},...Object.keys(GC).map(k=>btn((gsel.has(k)?'✔ ':'')+k,()=>{gsel.has(k)?gsel.delete(k):gsel.add(k);escolher()},{className:gsel.has(k)?'':'off'}))),
+   btn('▶ Começar',gartic,{className:'go',disabled:!gsel.size}),btn('Voltar ao menu',()=>{mode='lobby';lobby()},{className:'off'}))}
  function gartic(){
   mode='draw';stopMusic();
   const ids=players().map(p=>p[0]),total=ids.length*2,pts={},usadas=[];
-  let rod=0,w,left,ok,fim,t;
+  let rod=0,w,cat,left,ok,fim,t,nd=0,ordem=[];
   const nome=id=>S.players?.[id]?.nome||'?';
-  const sair=()=>{clearInterval(t);ref.child('g/tracos').off();ref.child('g/chutes').off();ref.child('g').remove();ref.child('state').set({phase:'lobby'});mode='lobby';lobby()};
+  const sair=()=>{clearInterval(t);ref.child('g/tracos').off();ref.child('g/chutes').off();ref.child('g/dica').off();ref.child('g').remove();ref.child('state').set({phase:'lobby'});mode='lobby';lobby()};
   const c=el('canvas',{width:400,height:300,style:'width:min(100%,100vh);background:#fff;border-radius:12px'}),x=c.getContext('2d');
   const topo=el('h2'),dica=el('h1'),feed=el('div'),placar=el('p');
   const pontos=()=>placar.textContent=ids.map(i=>nome(i)+': '+(pts[i]||0)).join('  •  ');
-  const mostra=()=>{const n=left<=20?2:left<=40?1:0;let v=0;dica.textContent=[...w].map((l,i)=>l==='-'||l===' '?l:(i===0&&n>0)||(i===w.length-1&&n>1)?l:'_').join(' ')};
+  const mostra=()=>{if(!nd){dica.textContent='';return}const ver=new Set(ordem.slice(0,Math.max(0,Math.min(nd-1,ordem.length-2))));
+   dica.textContent=[...w].map((l,i)=>l===' '?'\u2003':l==='-'||ver.has(i)?l:'_').join(' ')};
   const encerra=()=>{if(fim)return;fim=true;clearInterval(t);dica.textContent='Era: '+w;ref.child('g/fim').set(true);t=setTimeout(vez,4000)};
   function vez(){clearInterval(t);clearTimeout(t);
    if(rod>=total){const [g]=[...ids].sort((a,b)=>(pts[b]||0)-(pts[a]||0));topo.textContent='🏆 '+nome(g)+' venceu!';dica.textContent='';return}
    const d=ids[rod%ids.length];rod++;ok=new Set();fim=false;left=70;
-   const livres=GP.filter(p=>!usadas.includes(p));w=livres[Math.random()*livres.length|0];usadas.push(w);
-   feed.replaceChildren();topo.textContent=`Rodada ${rod}/${total}: ${nome(d)} está desenhando`;mostra();
-   ref.child('g').set({d,w,r:rod});
-   t=setInterval(()=>{left--;mostra();topo.textContent=`Rodada ${rod}/${total}: ${nome(d)} desenha • ${left} s`;if(left<=0)encerra()},1000)}
+   const sorteio=a=>a[Math.random()*a.length|0];cat=sorteio([...gsel]);const livres=GC[cat].filter(p=>!usadas.includes(p));w=sorteio(livres.length?livres:GC[cat]);usadas.push(w);
+   nd=0;ordem=[...w].map((l,i)=>l===' '||l==='-'?-1:i).filter(i=>i>=0).sort(()=>Math.random()-.5);
+   feed.replaceChildren();topo.textContent=`Rodada ${rod}/${total}: ${nome(d)} está desenhando (${cat})`;mostra();
+   ref.child('g').set({d,w,cat,r:rod});
+   t=setInterval(()=>{left--;mostra();topo.textContent=`Rodada ${rod}/${total}: ${nome(d)} desenha (${cat}) • ${left} s`;if(left<=0)encerra()},1000)}
   ref.child('state').set({phase:'draw'});
   app.replaceChildren(topo,dica,c,feed,placar,btn('⏭ Pular vez',()=>{fim=false;encerra()}),btn('Voltar ao menu',sair,{className:'off'}));
   ref.child('g/tracos').on('value',s=>{x.clearRect(0,0,400,300);Object.values(s.val()||{}).forEach(k=>traco(x,k))});
   ref.child('g/chutes').on('child_added',s=>{const g=s.val(),d=ids[(rod-1)%ids.length];if(fim||g.r!==rod||g.p===d||ok.has(g.p))return;
    if(match(g.t,[w])){const v=Math.max(3,Math.ceil(left/7));ok.add(g.p);pts[g.p]=(pts[g.p]||0)+v;pts[d]=(pts[d]||0)+3;ref.child('g/ok/'+g.p).set(true);feed.prepend(el('p',{textContent:`✅ ${nome(g.p)} acertou! +${v}`}));tone(880,.15);pontos();if(ok.size>=ids.length-1)encerra()}
    else{feed.prepend(el('p',{textContent:`${nome(g.p)}: ${g.t}${near(g.t,[w])?' (quase!)':''}`}));while(feed.children.length>4)feed.lastChild.remove()}});
+  ref.child('g/dica').on('value',s=>{nd=s.val()||0;if(!fim&&w)mostra()});
   pontos();vez();
  }
  const pool=k=>T[k].map(s=>{const [x,...r]=s.split('|');return{k,x,r,id:s,o:(counts[s]||0)+Math.random()}}),least=(a,b)=>a.o-b.o;
@@ -591,10 +610,10 @@ function tv(){
  function openVote(id,text,k){holder=last=null;k=q.k==='Músicas'?k||provavel(text):null;vote={id,text,k};wait=20;audio?.pause();msg='';ref.update({vote:{id,text,certa:k?certa(k):q.r[0]},votes:null,turn:null,answer:null});render()}
  function close(ok){const{id,k}=vote;vote=null;if(!ok)fx(S.players[id],false);if(ok)return k?musica(id,k):win(id,10);msg='Resposta não aceita. Podem palpitar de novo!';ref.update({vote:null,votes:null});if(!paused)audio?.play().catch(()=>{});render()}
  function count(){const v=Object.values(S.votes||{});close(v.filter(Boolean).length>v.length/2)}
- const foto=()=>q.k==='Séries'||q.k==='Celebridades'||q.k==='Personagens'||q.k==='Desenhos'||q.x.startsWith('img/');
+ const foto=()=>q.k==='Personagens de Naruto'||q.k==='Séries'||q.k==='Celebridades'||q.k==='Personagens'||q.k==='Desenhos'||q.x.startsWith('img/');
  const calar=()=>window.speechSynthesis?.cancel();
  function narrar(){calar();if(!window.speechSynthesis||q.k==='Músicas'||q.k==='Karaokê')return;
-  const t={Filmes:'Qual é o filme?',Jogos:'Qual é o jogo?',Personagens:'Quem é o personagem?',Desenhos:'Quem é o personagem do desenho ou game?',Celebridades:'Quem é?','Séries':'De que série é este personagem?',Bandeiras:'De que país é a bandeira?'}[q.k]||q.x.replace(/×/g,' vezes ').replace(/÷/g,' dividido por ').replace(/−/g,' menos ');
+  const t={Filmes:'Qual é o filme?',Jogos:'Qual é o jogo?',Personagens:'Quem é o personagem?',Desenhos:'Quem é o personagem do desenho ou game?',Celebridades:'Quem é?','Personagens de Naruto':'Que personagem de Naruto é este?','Séries':'De que série é este personagem?',Bandeiras:'De que país é a bandeira?'}[q.k]||q.x.replace(/×/g,' vezes ').replace(/÷/g,' dividido por ').replace(/−/g,' menos ');
   const u=new SpeechSynthesisUtterance(t),v=speechSynthesis.getVoices().filter(v=>/^pt[-_]BR/i.test(v.lang));
   u.lang='pt-BR';u.voice=v.find(v=>/natural|google|francisca|luciana/i.test(v.name))||v[0]||null;u.rate=1;speechSynthesis.speak(u)}
  function ask(){
@@ -607,6 +626,7 @@ function tv(){
   const load=src=>{const i=new Image();i.onload=()=>{if(q===cur){img=i;draw()}};i.onerror=fail;i.src=src};
   if(q.k==='Bandeiras')load(`https://flagcdn.com/w640/${q.x}.png`);
   if(q.k==='Séries')fetch('https://api.tvmaze.com/singlesearch/shows?embed=cast&q='+encodeURIComponent(q.x)).then(r=>r.json()).then(d=>{const c=d._embedded.cast[0];load((c.character.image||c.person.image).medium.replace('medium_portrait','original_untouched'))}).catch(fail);
+  else if(q.k==='Personagens de Naruto')naruto(q.x).then(load).catch(fail);
   else if(foto()){if(/^(https?:|img\/)/.test(q.x))load(q.x);else fetch(`https://${q.k==='Personagens'||q.k==='Desenhos'?'en':'pt'}.wikipedia.org/api/rest_v1/page/summary/`+encodeURIComponent(q.x)).then(r=>r.json()).then(d=>load(d.thumbnail.source)).catch(fail)}
   if(q.k==='Músicas'||q.k==='Karaokê'){const cb='itunes'+(++seq),limpa=t=>norm(t).replace(/\b(e|and)\b/g,'').replace(/ /g,'');
    const titulo=limpa(q.r[0]),artista=limpa(q.x.slice(0,-q.r[0].length));
@@ -626,7 +646,7 @@ function tv(){
   const andou=1-left/full,w=done?480:Math.round(foto()?14*11**andou:12*11**andou),t=el('canvas',{width:w,height:Math.max(1,Math.round(w*img.height/img.width))});
   t.getContext('2d').drawImage(img,0,0,t.width,t.height);x.imageSmoothingEnabled=false;x.drawImage(t,0,0,c.width,c.height)}
  function render(){
-  const title={Filmes:'Qual é o filme?',Jogos:'Qual é o jogo?',Personagens:'Quem é o personagem?',Desenhos:'Quem é o personagem do desenho ou game?',Celebridades:'Quem é?','Séries':'De que série é este personagem?',Músicas:'Qual é a música ou quem canta?',Bandeiras:'De que país é a bandeira?',Karaokê:'Quando a música parar, cante o próximo verso!'}[q.k]||q.x;
+  const title={Filmes:'Qual é o filme?',Jogos:'Qual é o jogo?',Personagens:'Quem é o personagem?',Desenhos:'Quem é o personagem do desenho ou game?',Celebridades:'Quem é?','Personagens de Naruto':'Que personagem de Naruto é este?','Séries':'De que série é este personagem?',Músicas:'Qual é a música ou quem canta?',Bandeiras:'De que país é a bandeira?',Karaokê:'Quando a música parar, cante o próximo verso!'}[q.k]||q.x;
   app.replaceChildren(rank(),el('p',{className:'perg'},el('small',{textContent:`Pergunta ${n+1} de ${list.length}`}),title),
    !foto()&&(q.k==='Filmes'||q.k==='Jogos')?el('div',{className:'emoji',textContent:q.x}):q.k==='Músicas'||q.k==='Karaokê'?el('div',{className:'emoji'},'🎤 ',btn('Tocar do começo',()=>{if(audio){audio.currentTime=0;audio.play()}}),done&&q.k==='Karaokê'?btn('Ouvir a continuação',()=>{audio.currentTime=+q.r[1];audio.play()}):''):['Conhecimentos Gerais','Novelas'].includes(q.k)?'':el('canvas',{id:'pic'}),
    el('p',{id:'time',className:'tempo',textContent:left+' s'}),msg?el('p',{className:'msg',textContent:msg}):'',
@@ -669,7 +689,7 @@ function phone(){
   if(g.fim)return app.replaceChildren(el('h2',{textContent:'A palavra era: '+g.w}));
   if(!eu){if(acertou)return app.replaceChildren(el('h2',{textContent:'✅ Você acertou!'}));
    const i=el('input',{placeholder:'O que é?',maxLength:30}),env=()=>{if(i.value.trim())ref.child('g/chutes').push({p:me,t:i.value.trim(),r:g.r});i.value='';i.focus()};
-   i.onkeydown=e=>{if(e.key==='Enter')env()};return app.replaceChildren(el('h2',{textContent:'Adivinhe o desenho'}),i,btn('Enviar',env,{className:'big'}))}
+   i.onkeydown=e=>{if(e.key==='Enter')env()};return app.replaceChildren(el('h2',{textContent:'Adivinhe o desenho: '+g.cat}),i,btn('Enviar',env,{className:'big'}))}
   const c=el('canvas',{width:400,height:300,style:'width:100%;background:#fff;border-radius:12px;touch-action:none'}),x=c.getContext('2d'),tr=ref.child('g/tracos');
   let cor='#111',larg=4,a=null,no;
   const pos=e=>{const b=c.getBoundingClientRect();return[Math.round((e.clientX-b.left)*400/b.width),Math.round((e.clientY-b.top)*300/b.height)]};
@@ -679,7 +699,8 @@ function phone(){
   c.onpointerup=c.onpointercancel=()=>{manda();a=null};
   app.replaceChildren(el('h2',{textContent:'Desenhe: '+g.w}),c,
    el('div',{},...['#111','#e33','#27c','#2a4','#fb0','#842'].map(k=>btn('●',()=>{cor=k;larg=4},{style:'color:'+k+';background:#fff'}))),
-   btn('🧽 Borracha',()=>{cor='#fff';larg=24}),btn('🗑️ Limpar',()=>{x.clearRect(0,0,400,300);tr.remove()}))}
+   btn('🧽 Borracha',()=>{cor='#fff';larg=24}),btn('🗑️ Limpar',()=>{x.clearRect(0,0,400,300);tr.remove()}),
+   btn('💡 Dar dica na TV',()=>ref.child('g/dica').transaction(v=>(v||0)+1)),el('p',{textContent:'1º toque: número de letras. Próximos: uma letra por vez.'}))}
  ref.on('value',s=>{S=s.val()||{};const mine=S.turn===me;
   if(S.state?.phase==='draw'&&S.players?.[me]&&!editing){was=false;return desenhar()}tela='';
   if(!editing)show();if(mine&&!was){navigator.vibrate?.(300);if(S.state?.k!=='Karaokê')listen()}if(!mine&&was)rec?.abort();was=mine});
