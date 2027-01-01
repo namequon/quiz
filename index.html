@@ -461,7 +461,7 @@ function tv(){
  ref.on('value',s=>{S=s.val()||{};
   if(mode==='lobby')lobby();
   if(mode!=='game'||done)return;
-  if(S.turn&&S.turn!==holder&&S.players?.[S.turn]){holder=S.turn;wait=15;buzzed=full-left;audio?.pause();msg=S.players[holder].nome+(q.k==='Karaokê'?', continue a música!':', fale agora!');render()}
+  if(S.turn&&S.turn!==holder&&S.players?.[S.turn]){holder=S.turn;wait=15;buzzed=full-left;calar();audio?.pause();msg=S.players[holder].nome+(q.k==='Karaokê'?', continue a música!':', fale agora!');render()}
   if(vote){if(voters()&&Object.keys(S.votes||{}).length>=voters())count();return}
   if(q.k!=='Karaokê'&&S.answer&&S.answer.pid===holder)responder(S.answer.t)
  });
@@ -539,9 +539,14 @@ function tv(){
   return el('div',{className:'row rank'},teams?el('span',{className:'p',textContent:`🔵 Azul ${teamPts(0)} | 🟢 Verde ${teamPts(1)}`}):'',...a.map(([,p],i)=>{const lead=top>0&&(p.pts||0)===top,f=face(p,`: ${p.pts||0}`);f.prepend(lead?'👑 ':`${i+1}º `);if(teams)f.append(p.time?' 🟢':' 🔵');if(lead)f.classList.add('lead');return f}))};
  const voters=()=>players().filter(([id])=>id!==vote.id).length;
  function openVote(id,text,k){holder=last=null;k=q.k==='Músicas'?k||provavel(text):null;vote={id,text,k};wait=20;audio?.pause();msg='';ref.update({vote:{id,text,certa:k?certa(k):q.r[0]},votes:null,turn:null,answer:null});render()}
- function close(ok){const{id,k}=vote;vote=null;if(!ok)fx(S.players[id],false);ok?(k?musica(id,k):win(id,10)):reveal('Resposta não aceita.')}
+ function close(ok){const{id,k}=vote;vote=null;if(!ok)fx(S.players[id],false);if(ok)return k?musica(id,k):win(id,10);msg='Resposta não aceita. Podem palpitar de novo!';ref.update({vote:null,votes:null});if(!paused)audio?.play().catch(()=>{});render()}
  function count(){const v=Object.values(S.votes||{});close(v.filter(Boolean).length>v.length/2)}
  const foto=()=>q.k==='Celebridades'||q.k==='Personagens'||q.k==='Desenhos'||q.x.startsWith('img/');
+ const calar=()=>window.speechSynthesis?.cancel();
+ function narrar(){calar();if(!window.speechSynthesis||q.k==='Músicas'||q.k==='Karaokê')return;
+  const t={Filmes:'Qual é o filme?',Jogos:'Qual é o jogo?',Personagens:'Quem é o personagem?',Desenhos:'Quem é o personagem do desenho ou game?',Celebridades:'Quem é?',Bandeiras:'De que país é a bandeira?'}[q.k]||q.x.replace(/×/g,' vezes ').replace(/÷/g,' dividido por ').replace(/−/g,' menos ');
+  const u=new SpeechSynthesisUtterance(t),v=speechSynthesis.getVoices().filter(v=>/^pt[-_]BR/i.test(v.lang));
+  u.lang='pt-BR';u.voice=v.find(v=>/natural|google|francisca|luciana/i.test(v.name))||v[0]||null;u.rate=1;speechSynthesis.speak(u)}
  function ask(){
   q=list[n];left=full=q.flash?5:foto()||['Conhecimentos Gerais','Novelas'].includes(q.k)?30:20;paused=false;counts[q.id]=(counts[q.id]||0)+1;store('usadas',JSON.stringify(counts));done=false;audio?.pause();img=audio=last=holder=null;
   msg='Quem souber, aperte o botão.';vote=null;
@@ -557,7 +562,7 @@ function tv(){
    window[cb]=d=>{delete window[cb];const u=d.results.find(t=>{const a=limpa(t.artistName);return t.previewUrl&&(a.includes(artista)||artista.includes(a))&&limpa(t.trackName).includes(titulo)})?.previewUrl;
     if(!u)return fail();if(ok()){audio=new Audio(u);const a=audio;a.onerror=fail;if(cur.k==='Karaokê')a.ontimeupdate=()=>{const b=document.getElementById('bar');if(b&&q===cur)b.value=a.currentTime;if(!done&&a.currentTime>=+cur.r[1])a.pause()};if(!holder&&!paused)audio.play().catch(()=>{})}};
    const s=el('script',{src:'https://itunes.apple.com/search?country=BR&entity=song&limit=15&callback='+cb+'&term='+encodeURIComponent(q.x),onerror:fail,onload:()=>s.remove()});document.body.append(s)}
-  render();clearInterval(timer);
+  render();narrar();clearInterval(timer);
   timer=setInterval(()=>{if(done||paused)return;
    if(vote){if(voters()){if(--wait<=0)count();else{const t=document.getElementById('time');if(t)t.textContent=`Votação: ${wait} s`}}return}
    if(holder){if(q.k!=='Karaokê'&&--wait<=0)miss('Tempo de resposta esgotado.');return}
@@ -587,10 +592,10 @@ function tv(){
   app.replaceChildren(el('div',{className:'game'},main,side));
   draw();
  }
- function miss(text,said){const id=holder;holder=null;last=said?{id,text:said}:null;fx(S.players[id],false);msg=text;ref.update({['locked/'+id]:true,turn:null,answer:null});audio?.play().catch(()=>{});render()}
- function win(id,v,oque){const p=S.players[id];done=true;holder=null;fx(p,true,oque&&` acertou ${oque}! +${v}`);const st=stats[id]=stats[id]||{n:0,m:0,t:99};st.n++;if(q.k==='Músicas'||q.k==='Karaokê')st.m++;st.t=Math.min(st.t,buzzed);ref.child('players/'+id+'/pts').set((p.pts||0)+v);reveal(oque?`${p.nome} acertou ${oque}: +${v} pontos!`:`${p.nome} ganhou ${v} pontos!`)}
- function reveal(text){done=true;holder=null;vote=null;audio?.pause();msg=`${text} Resposta: ${q.r[0]}${q.k==='Músicas'?', de '+q.r[1]:''}.`;ref.update({vote:null,votes:null,turn:null,answer:null,state:{phase:'done',n}});render();
-  const cur=q;setTimeout(()=>{if(mode==='game'&&q===cur&&done)next()},q.flash?3000:q.k==='Karaokê'?15000:6000)}
+ function miss(text,said){const id=holder;holder=null;last=said?{id,text:said}:null;fx(S.players[id],false);msg=text;ref.update({turn:null,answer:null});audio?.play().catch(()=>{});render()}
+ function win(id,v,oque){const p=S.players[id];done=true;holder=null;fx(p,true,oque&&` acertou ${oque}! +${v}`);const st=stats[id]=stats[id]||{n:0,m:0,t:99};st.n++;if(q.k==='Músicas'||q.k==='Karaokê')st.m++;st.t=Math.min(st.t,buzzed);ref.child('players/'+id+'/pts').set((p.pts||0)+v);reveal(oque?`${p.nome} acertou ${oque}: +${v} pontos!`:`${p.nome} ganhou ${v} pontos!`,2500)}
+ function reveal(text,ms){calar();done=true;holder=null;vote=null;audio?.pause();msg=`${text} Resposta: ${q.r[0]}${q.k==='Músicas'?', de '+q.r[1]:''}.`;ref.update({vote:null,votes:null,turn:null,answer:null,state:{phase:'done',n}});render();
+  const cur=q;setTimeout(()=>{if(mode==='game'&&q===cur&&done)next()},ms||(q.flash?3000:q.k==='Karaokê'?15000:6000))}
  function podium(){audio?.pause();mode='end';clearInterval(timer);record();ref.child('state').set({phase:'lobby'});
   app.replaceChildren(el('h1',{textContent:'🏆 Pódio'}),rank(),award('⚡ Mais rápido no botão',v=>100-v.t),award('🎯 Mais acertos',v=>v.n),award('🎵 Campeão das músicas',v=>v.m),el('br'),btn('Jogar de novo',()=>{mode='lobby';lobby()}))}
 }
@@ -610,13 +615,23 @@ function phone(){
  ref.on('value',s=>{S=s.val()||{};const mine=S.turn===me;
   if(!editing)show();if(mine&&!was){navigator.vibrate?.(300);if(S.state?.k!=='Karaokê')listen()}if(!mine&&was)rec?.abort();was=mine});
  const send=t=>ref.child('answer').set({pid:me,t});
- function listen(){if(!SR){note='Este navegador não reconhece voz. Digite.';return show()}
-  rec?.abort();rec=new SR();rec.lang='pt-BR';rec.maxAlternatives=5;
-  let heard=false;rec.onstart=()=>{note='🔴 Ouvindo… fale agora';show()};
-  rec.onend=()=>{if(!heard&&S.turn===me&&note.startsWith('🔴')){note='Não ouvi. Toque em Falar ou digite.';show()}};
-  rec.onresult=e=>(heard=true,note='Enviado!',send([...e.results[0]].map(a=>a.transcript)));
-  rec.onerror=e=>{if(e.error!=='aborted'){note='Não ouvi. Toque em Falar ou digite.';show()}};
-  try{rec.start()}catch(e){}}
+ function listen(tentativa){if(!SR){note='Este navegador não reconhece voz. Digite.';return show()}
+  const n=typeof tentativa==='number'?tentativa:0;
+  rec?.abort();const atual=rec=new SR();atual.lang='pt-BR';atual.maxAlternatives=5;atual.interimResults=true;
+  let enviado=false,parcial=[],erro='',vigia;
+  const meu=()=>rec===atual&&S.turn===me&&!enviado;
+  const envia=t=>{enviado=true;note='Enviado!';send(t)};
+  const falhou=()=>{note='Não ouvi. Toque em Falar ou digite.';show()};
+  atual.onstart=()=>{clearTimeout(vigia);note='🔴 Ouvindo… fale agora';show()};
+  atual.onresult=e=>{if(!meu())return;const res=e.results[e.results.length-1];parcial=[...res].map(a=>a.transcript);if(res.isFinal)envia(parcial)};
+  atual.onerror=e=>{erro=e.error};
+  atual.onend=()=>{clearTimeout(vigia);if(!meu())return;
+   if(parcial.length)return envia(parcial);
+   if(erro==='not-allowed'||erro==='service-not-allowed'){note='Libere o microfone no navegador, toque em Falar ou digite.';return show()}
+   if(erro!=='aborted'&&n<2)return void setTimeout(()=>{if(meu())listen(n+1)},250);
+   falhou()};
+  vigia=setTimeout(()=>{if(meu())falhou()},3000);
+  try{atual.start()}catch(e){clearTimeout(vigia);falhou()}}
  function profile(){editing=true;const old=S.players?.[me];
   const nome=el('input',{placeholder:'Seu nome',maxLength:15,value:old?.nome||''}),file=el('input',{type:'file',accept:'image/*'});
   const save=foto=>{editing=false;ref.child('players/'+me).update({nome:nome.value.trim(),foto}).then(show)};
@@ -636,7 +651,7 @@ function phone(){
     el('div',{},el('p',{textContent:`${S.players[v.id]?.nome} respondeu: ${v.text}. Certa: ${v.certa}. Vale?`}),btn('👍 Aceito',()=>yes(true)),btn('👎 Não aceito',()=>yes(false))))}
   const typed=el('input',{placeholder:'Ou digite aqui'});typed.onkeydown=e=>{if(e.key==='Enter'&&typed.value.trim())send([typed.value])};
   app.replaceChildren(face(p,`: ${p.pts||0} pontos`),el('br'),
-   mine&&S.state.k==='Karaokê'?el('p',{className:'msg',textContent:'Sua vez! Cante bem alto para a sala.'}):mine?el('div',{},el('p',{className:'msg',textContent:note||'Sua vez! Fale a resposta.'}),btn('🎤 Falar',listen,{className:'big'}),typed)
+   mine&&S.state.k==='Karaokê'?el('p',{className:'msg',textContent:'Sua vez! Cante bem alto para a sala.'}):mine?el('div',{},el('p',{className:'msg',textContent:note||'Sua vez! Fale a resposta.'}),btn('🎤 Falar',()=>listen(),{className:'big'}),typed)
     :btn(S.locked?.[me]?'Errou':'Eu sei!',()=>ref.child('turn').transaction(v=>v?undefined:me),{className:'big',disabled:off}),
    el('br'),S.state.phase==='lobby'?btn('Editar nome ou foto',profile):'')}
 }
