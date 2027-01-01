@@ -465,8 +465,13 @@ function tv(){
   if(vote){if(voters()&&Object.keys(S.votes||{}).length>=voters())count();return}
   if(q.k!=='Karaokê'&&S.answer&&S.answer.pid===holder)responder(S.answer.t)
  });
- // MÚSICA DO MENU: arquivo musica.mp3 na mesma pasta do index.html (só toca na TV).
- var trilha=new Audio('musica.mp3');trilha.loop=true;trilha.volume=.5;
+ // MÚSICA DO MENU: arquivos .mp3 na mesma pasta do index.html (só toca na TV).
+ var trilha=new Audio('musica.mp3');trilha.volume=.5;
+ // várias músicas: musica.mp3, musica2.mp3, musica3.mp3... tocam em sequência e recomeçam
+ let faixa=1;
+ const tocaFaixa=n=>{faixa=n;trilha.src=n>1?`musica${n}.mp3`:'musica.mp3';if(mode==='lobby')trilha.play().catch(()=>{})};
+ trilha.onended=()=>tocaFaixa(faixa+1);
+ trilha.onerror=()=>{if(faixa>1)tocaFaixa(1)};
  trilha.onplay=trilha.onplaying=()=>{if(mode!=='lobby')trilha.pause()};
  function startMusic(){
   if(mode==='lobby'&&trilha.paused)trilha.play().catch(()=>{});
