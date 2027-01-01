@@ -71,6 +71,9 @@ progress{accent-color:#8f86b8}
 .fx div{font-family:Cinzel,Georgia,serif;border:1px solid #cfe3d6;background:linear-gradient(#3f6455,#1d332b)}
 .fx .no div,.fx div.no{border-color:#e3c3c8;background:linear-gradient(#6d2b38,#33111a)}
 #qr{background:#fff}
+/* FUNDO: fotos que trocam a cada 5 minutos, com um véu escuro para o texto continuar legível */
+body{background:#07070d}
+body::before{content:'';position:fixed;inset:0;z-index:-1;opacity:1;animation:none;-webkit-mask:none;mask:none;background:linear-gradient(#07070db0,#07070db0),var(--fundo) center 30%/cover no-repeat}
 </style>
 <main id="app"></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -336,6 +339,9 @@ function fx(p,ok,extra){
  document.body.append(d);setTimeout(()=>d.remove(),2500);
 }
 function tone(f,d,v=.15){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
+const FUNDOS=[1,2,3,4,5].map(i=>`fundo${i}.jpg`);let fundo=0;
+const trocaFundo=()=>document.documentElement.style.setProperty('--fundo',`url("${new URL(FUNDOS[fundo++%FUNDOS.length],location.href.split('#')[0])}")`);
+trocaFundo();setInterval(trocaFundo,5*60*1000);
 const app=document.getElementById('app'),db=firebase.database();
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
 const btn=(t,f,p={})=>el('button',{textContent:t,onclick:f,...p});
@@ -362,12 +368,10 @@ function tv(){
   if(vote){if(voters()&&Object.keys(S.votes||{}).length>=voters())count();return}
   if(q.k!=='Karaokê'&&S.answer&&S.answer.pid===holder)responder(S.answer.t)
  });
+ // MÚSICA DO MENU: arquivo musica.mp3 na mesma pasta do index.html (só toca na TV).
+ var trilha=new Audio('musica.mp3');trilha.loop=true;trilha.volume=.5;
  function startMusic(){
-  if(mode!=='lobby')return;
-  ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();if(music)return;
-  // música do menu: lenta, em lá menor (Am, F, C, E)
-  const notes=[440,523,659,523,349,440,523,440,392,523,659,523,330,415,494,415],baixo=[220,175,131,165];let i=0;
-  music=setInterval(()=>{tone(notes[i%16],1.8,.06);if(i%4===0)tone(baixo[(i/4)%4],3,.08);i++},650);
+  if(mode==='lobby'&&trilha.paused)trilha.play().catch(()=>{});
  }
  document.addEventListener('pointerdown',startMusic);document.addEventListener('keydown',startMusic);
  function lobby(){
@@ -386,13 +390,13 @@ function tv(){
    el('p',{textContent:wins?'🏆 Vitórias: '+wins:''}),
    btn('Encerrar sala',()=>{ref.off();ref.remove();store('sala','');location.reload()},{className:'off'}));
   new QRCode(qr,{text:url,width:200,height:200});
-  if(ac)startMusic();
+  startMusic();
  }
  const pool=k=>T[k].map(s=>{const [x,...r]=s.split('|');return{k,x,r,id:s,o:(counts[s]||0)+Math.random()}}),least=(a,b)=>a.o-b.o;
  const next=()=>{trocas=0;return ++n<list.length?ask():podium()};
  const quebradas=new Set();
  const teamPts=i=>players().filter(([,p])=>(p.time||0)===i).reduce((t,[,p])=>t+(p.pts||0),0);
- const stopMusic=()=>{clearInterval(music);music=null};
+ const stopMusic=()=>trilha.pause();
  function remove(id){if(!confirm('Remover este jogador?'))return;if(last?.id===id)last=null;if(vote?.id===id)reveal('Jogador removido.');if(holder===id){holder=null;ref.update({turn:null,answer:null})}ref.child('players/'+id).remove();if(mode==='game')render()}
  function pause(){paused=!paused;if(paused)audio?.pause();else if(!holder&&!vote)audio?.play().catch(()=>{});ref.child('state/pausa').set(paused);render()}
  function controls(){
