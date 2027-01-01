@@ -518,7 +518,7 @@ function tv(){
  document.addEventListener('pointerdown',startMusic);document.addEventListener('keydown',startMusic);
  function lobby(){
   const qr=el('div',{id:'qr'}),ps=players();
-  const sel=el('select',{onchange:()=>total=+sel.value},...[5,10,15,20].map(v=>el('option',{value:v,textContent:v+' perguntas',selected:v===total})));
+  const sel=el('select',{onchange:()=>total=+sel.value},...[5,10,15,20,30,40,50,75,100].map(v=>el('option',{value:v,textContent:v+' perguntas',selected:v===total})));
   const chip=(t,on,f)=>btn((on?'✔ ':'')+t,f,{className:on?'':'off'});
   const box=(title,...k)=>el('section',{className:'box'},el('h2',{textContent:title}),...k);
   const wins=Object.entries(json('campeoes')).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>k+' '+v).join(', ');
