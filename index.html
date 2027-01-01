@@ -454,13 +454,17 @@ junta('Desenhos',M(`Dora the Explorer|Dora|dora a aventureira;Ben Tennyson|Ben 1
 T['Personagens de Naruto']=['Uzumaki, Naruto|Naruto', 'Uchiha, Sasuke|Sasuke', 'Haruno, Sakura|Sakura', 'Hatake, Kakashi|Kakashi', 'Uchiha, Itachi|Itachi', 'Gaara|Gaara', 'Hyuuga, Hinata|Hinata', 'Nara, Shikamaru|Shikamaru', 'Rock Lee|Rock Lee|lee', 'Hyuuga, Neji|Neji', 'Jiraiya|Jiraiya|jiraya', 'Orochimaru|Orochimaru', 'Tsunade|Tsunade', 'Yamanaka, Ino|Ino', 'Akimichi, Chouji|Choji|chouji', 'Inuzuka, Kiba|Kiba', 'Aburame, Shino|Shino', 'Umino, Iruka|Iruka', 'Momochi, Zabuza|Zabuza', 'Haku|Haku', 'Temari|Temari', 'Kankurou|Kankuro', 'Maito, Gai|Gai|might guy|guy', 'Sarutobi, Asuma|Asuma', 'Yuuhi, Kurenai|Kurenai', 'Sarutobi, Hiruzen|Hiruzen|terceiro hokage|sarutobi', 'Yakushi, Kabuto|Kabuto', 'Tenten|Tenten', 'Sarutobi, Konohamaru|Konohamaru', 'Hoshigaki, Kisame|Kisame', 'Namikaze, Minato|Minato|quarto hokage'];
 const chaveNome=n=>n.toLowerCase().replace(/ou/g,'o').replace(/uu/g,'u').split(/[ ,]+/).filter(Boolean).sort().join(' ');
 let elenco;
-const elencoNaruto=()=>elenco||=fetch('https://api.jikan.moe/v4/anime/20/characters').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>d.data).catch(e=>{elenco=null;throw e});
-const naruto=n=>elencoNaruto().then(l=>l.find(c=>chaveNome(c.character.name)===chaveNome(n)).character.images.jpg.image_url);
+const pagina=p=>fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+ body:JSON.stringify({query:'query($p:Int){Media(idMal:20,type:ANIME){characters(sort:FAVOURITES_DESC,page:$p,perPage:25){nodes{name{full}image{large}}}}}',variables:{p}})})
+ .then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>d.data.Media.characters.nodes);
+const elencoNaruto=()=>elenco||=Promise.all([1,2,3,4,5,6].map(pagina)).then(l=>l.flat().filter(c=>c.image?.large&&!c.image.large.includes('default'))).catch(e=>{elenco=null;throw e});
+const naruto=n=>elencoNaruto().then(l=>{const dado=chaveNome(n.split(', ')[1]||n);
+ return (l.find(c=>chaveNome(c.name.full)===chaveNome(n))||l.find(c=>chaveNome(c.name.full).split(' ').includes(dado))).image.large});
 // completa o tema até 100 com os personagens mais populares (só na TV)
-const completaNaruto=()=>elencoNaruto().then(l=>{const t=T['Personagens de Naruto'],ja=new Set(t.map(v=>chaveNome(v.split('|')[0])));
- for(const c of [...l].sort((a,b)=>(b.favorites||0)-(a.favorites||0))){if(t.length>=100)break;const n=c.character.name,img=c.character.images?.jpg?.image_url||'';
-  if(!img||img.includes('questionmark')||ja.has(chaveNome(n)))continue;const[fam,nome]=n.split(', ');ja.add(chaveNome(n));
-  t.push(nome?`${n}|${nome}|${nome} ${fam}`:`${n}|${n}`)}});
+const completaNaruto=()=>elencoNaruto().then(l=>{const t=T['Personagens de Naruto'],ja=new Set(t.flatMap(v=>v.split('|').slice(1).map(chaveNome)));
+ for(const c of l){if(t.length>=100)break;const n=c.name.full,p=n.split(' ')[0];
+  if(chaveNome(n).split(' ').some(w=>ja.has(w))||ja.has(chaveNome(n)))continue;ja.add(chaveNome(n));
+  t.push(p===n?`${n}|${n}`:`${n}|${n}|${p}`)}});
 if(!location.hash)completaNaruto().catch(()=>setTimeout(()=>completaNaruto().catch(()=>{}),5000));
 
 let ac;
