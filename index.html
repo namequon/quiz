@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quiz bolado</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Spectral:wght@500;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;color:#06324f;text-align:center;font:500 clamp(17px,1.7vw,28px)/1.35 Fredoka,Nunito,"Segoe UI",sans-serif;background:radial-gradient(circle at 12% 22%,#fff 0 2px,#ffffff44 30px,#ffffffaa 42px,#0000 44px),radial-gradient(circle at 88% 60%,#fff 0 2px,#ffffff33 55px,#ffffff99 74px,#0000 76px),radial-gradient(ellipse 90% 35% at 15% 108%,#b6f23a,#3fa81c 70%,#0000 71%),radial-gradient(ellipse 90% 30% at 85% 108%,#8ee52a,#218c2b 70%,#0000 71%),linear-gradient(#0a7fd9,#6fd0ff 50%,#e9fbff) fixed}
@@ -45,6 +45,32 @@ button.go{font-size:1.6em;padding:.4em 2.5em;margin-top:16px;background:linear-g
 .partes{font-weight:700;font-size:1.25em}.partes span{padding:.2em .9em}
 .tv .perg,.tv .msg,.tv .tempo{margin:.25em auto}
 .emoji button{font-size:clamp(18px,2vw,30px);vertical-align:middle}
+/* TEMA DARK / MELANCÓLICO */
+body{color:#d9d6e3;font-family:Spectral,Georgia,serif;background:radial-gradient(circle at 84% 14%,#e9e6f2 0 34px,#b9b4cc55 38px,#6d678a22 110px,#0000 190px),radial-gradient(ellipse 90% 30% at 15% 108%,#07070b,#0b0b12 70%,#0000 71%),radial-gradient(ellipse 90% 24% at 85% 108%,#101019,#14141f 70%,#0000 71%),linear-gradient(#07070d,#15152a 55%,#2a2940) fixed;background-color:#07070d}
+body::before{content:'';position:fixed;inset:-200px 0 0;pointer-events:none;opacity:.22;background:repeating-linear-gradient(101deg,#0000 0 46px,#aab4d655 46px 47px,#0000 47px 113px);-webkit-mask:repeating-linear-gradient(#000 0 40px,#0000 40px 200px);mask:repeating-linear-gradient(#000 0 40px,#0000 40px 200px);animation:chuva .7s linear infinite}
+@keyframes chuva{to{transform:translateY(200px)}}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}}
+main{position:relative}
+h1{font-family:Cinzel,Georgia,serif;font-weight:700;letter-spacing:.08em;color:#e8e5f2;text-shadow:0 0 22px #8f86b8,0 3px 8px #000}
+h2{font-family:Cinzel,Georgia,serif;color:#b7aed6;letter-spacing:.04em}
+.p,.box{background:linear-gradient(#25253ae6,#14141fd9);border:1px solid #55526f;box-shadow:0 8px 24px #000a;color:#d9d6e3}
+button,input,select{background:#1b1b2b;color:#e4e1ee;border:1px solid #6a6589}
+button{font-family:Spectral,Georgia,serif;font-weight:700;text-shadow:0 1px 3px #000;background:linear-gradient(#4a4668,#2b2941);box-shadow:inset 0 1px 0 #ffffff22,0 4px 12px #000a}
+button:hover,button:focus-visible{outline:2px solid #b7aed6}
+button.off{background:#14141f;color:#8d89a3;text-shadow:none}
+button.go{background:linear-gradient(#6b3550,#3c1c30);border-color:#a8708a;font-family:Cinzel,Georgia,serif;letter-spacing:.06em}
+.big{background:radial-gradient(circle at 50% 25%,#8a5a78,#4a2440 55%,#1d0d1a);border:2px solid #a8708a}
+.p img,.p b{background:#55506f}
+.lead{border:2px solid #c2a96b;box-shadow:0 0 18px #c2a96b66}
+canvas{border-color:#3a3752;box-shadow:0 12px 40px #000c}
+progress{accent-color:#8f86b8}
+.perg,.msg,.tempo{font-family:Spectral,Georgia,serif;color:#f0eef7;text-shadow:0 2px 8px #000}
+.tempo{font-family:Cinzel,Georgia,serif}
+.perg small{color:#d9d6e3;background:#2b2941;border:1px solid #8f86b8;box-shadow:0 4px 12px #000a}
+.msg{background:linear-gradient(#2d2b45,#1a1929);border:1px solid #8f86b8;box-shadow:0 8px 24px #000a}
+.fx div{font-family:Cinzel,Georgia,serif;border:1px solid #cfe3d6;background:linear-gradient(#3f6455,#1d332b)}
+.fx .no div,.fx div.no{border-color:#e3c3c8;background:linear-gradient(#6d2b38,#33111a)}
+#qr{background:#fff}
 </style>
 <main id="app"></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -289,6 +315,19 @@ junta('Karaokê',musicas(`Legião Urbana:Pais e Filhos,Tempo Perdido,Eduardo e M
 const novos=`Dexter Morgan|Dexter;Debra Morgan|Debra Morgan|debra;Rick Grimes|Rick Grimes;Daryl Dixon|Daryl Dixon|daryl;Negan|Negan;Michonne|Michonne;Carl Grimes|Carl Grimes|carl;Glenn Rhee|Glenn;Carol Peletier|Carol;Cersei Lannister|Cersei;Jaime Lannister|Jaime Lannister|jaime;Arya Stark|Arya Stark|arya;Sansa Stark|Sansa;Ned Stark|Ned Stark|eddard stark;Joffrey Baratheon|Joffrey;Jesse Pinkman|Jesse Pinkman|jesse;Saul Goodman|Saul Goodman|saul;Gus Fring|Gus Fring|gus;Skyler White|Skyler;Gregory House|Dr. House|house;Jack Shephard|Jack Shephard;John Locke (Lost)|John Locke;James "Sawyer" Ford|Sawyer;Rachel Green|Rachel;Monica Geller|Monica Geller;Phoebe Buffay|Phoebe;Joey Tribbiani|Joey;Chandler Bing|Chandler;Ross Geller|Ross;Barney Stinson|Barney;Ted Mosby|Ted Mosby|ted;Dwight Schrute|Dwight;Jim Halpert|Jim Halpert|jim;Leonard Hofstadter|Leonard;Penny (The Big Bang Theory)|Penny;Charlie Harper (Two and a Half Men)|Charlie Harper|charlie;Will Smith (The Fresh Prince of Bel-Air character)|Um Maluco no Pedaço|will;Julius Rock|Julius;Michael Scofield|Michael Scofield|scofield;Lincoln Burrows|Lincoln Burrows;Jack Bauer|Jack Bauer;Tony Soprano|Tony Soprano;Thomas Shelby|Thomas Shelby|tommy shelby;Ragnar Lodbrok (Vikings)|Ragnar;Lagertha|Lagertha;Professor (Money Heist)|Professor|o professor;Tokyo (Money Heist)|Tóquio;Berlin (Money Heist)|Berlim;Seong Gi-hun|Gi-hun|456;Mike Wheeler|Mike Wheeler;Dustin Henderson|Dustin;Steve Harrington|Steve Harrington;Jim Hopper (Stranger Things)|Hopper;Joyce Byers|Joyce;Vecna (Stranger Things)|Vecna;Geralt of Rivia|Geralt;The Mandalorian (character)|Mandaloriano|mandalorian;Homelander|Capitão Pátria|homelander;Billy Butcher|Billy Bruto|butcher;Lucifer Morningstar (television character)|Lucifer;Damon Salvatore|Damon;Stefan Salvatore|Stefan;Elena Gilbert|Elena;Dean Winchester|Dean Winchester|dean;Sam Winchester|Sam Winchester;Castiel (Supernatural)|Castiel;Fox Mulder|Mulder;Dana Scully|Scully;Buffy Summers|Buffy;Xena|Xena;MacGyver (character)|MacGyver;Spock|Spock;James T. Kirk|Capitão Kirk|kirk;The Doctor (Doctor Who)|Doctor Who;Joe Goldberg|Joe Goldberg;Annalise Keating|Annalise Keating;Olivia Benson|Olivia Benson;Meredith Grey|Meredith Grey|meredith;Derek Shepherd|Derek Shepherd;Carrie Bradshaw|Carrie Bradshaw;Blair Waldorf|Blair;Serena van der Woodsen|Serena;Otis Milburn|Otis;Maeve Wiley|Maeve;Beth Harmon|Beth Harmon;Villanelle (character)|Villanelle;Joel (The Last of Us)|Joel;Ellie (The Last of Us)|Ellie;Rhaenyra Targaryen|Rhaenyra;Daemon Targaryen|Daemon;Tyler Durden|Tyler Durden;John Wick (character)|John Wick;Neo (The Matrix)|Neo;Trinity (The Matrix)|Trinity;Morpheus (The Matrix)|Morpheus;Ethan Hunt|Ethan Hunt;Jason Bourne|Jason Bourne;John McClane|John McClane;Ellen Ripley|Ripley;Sarah Connor|Sarah Connor;Vito Corleone|Vito Corleone|don corleone;Michael Corleone|Michael Corleone;Tony Montana|Tony Montana|scarface;Vincent Vega|Vincent Vega;Jules Winnfield|Jules;Beatrix Kiddo|Beatrix Kiddo|a noiva;Anton Chigurh|Anton Chigurh;Norman Bates|Norman Bates;Jack Torrance|Jack Torrance;Patrick Bateman|Patrick Bateman;Travis Bickle|Travis Bickle;Alex DeLarge|Alex DeLarge;Maximus Decimus Meridius|Maximus|gladiador;William Wallace (Braveheart)|William Wallace;Leonidas I|Leônidas;Dominic Toretto|Dominic Toretto|toretto;Brian O'Conner|Brian O'Conner;Doc Brown|Doc Brown|doutor brown;Jack Dawson|Jack Dawson;Rose DeWitt Bukater|Rose;Rick Blaine|Rick Blaine;Scarlett O'Hara|Scarlett O'Hara;Vivian Ward|Vivian Ward|uma linda mulher;Elle Woods|Elle Woods;Regina George|Regina George;Miranda Priestly|Miranda Priestly;Katniss Everdeen|Katniss;Peeta Mellark|Peeta;Bella Swan|Bella;Edward Cullen|Edward Cullen|edward;Draco Malfoy|Draco Malfoy|draco;Dobby|Dobby;Bellatrix Lestrange|Bellatrix;Sirius Black|Sirius Black;Newt Scamander|Newt Scamander;Bilbo Baggins|Bilbo;Samwise Gamgee|Sam Gamgee|samwise;Saruman|Saruman;Anakin Skywalker|Anakin;Obi-Wan Kenobi|Obi-Wan|obi wan;Kylo Ren|Kylo Ren;Rey (Star Wars)|Rey;Darth Maul|Darth Maul;Palpatine|Palpatine;Boba Fett|Boba Fett;Iron Man|Homem de Ferro;Nick Fury|Nick Fury;Star-Lord|Senhor das Estrelas|star lord;Gamora|Gamora;Scarlet Witch|Feiticeira Escarlate|wanda;Hawkeye (Clint Barton)|Gavião Arqueiro;Winter Soldier (character)|Soldado Invernal|bucky;Bruce Wayne|Bruce Wayne;Alfred Pennyworth|Alfred;Penguin (character)|Pinguim;Bane (DC Comics)|Bane;Lex Luthor|Lex Luthor;Hellboy|Hellboy;Blade (New Line Blade franchise character)|Blade;Robocop (character)|RoboCop;Predator (fictional species)|Predador;Xenomorph|Alien|xenomorfo;E.T. (character)|E.T.;King Kong|King Kong;Godzilla|Godzilla;Hannah Montana (character)|Hannah Montana;Captain Nascimento|Capitão Nascimento|nascimento`;
 junta('Personagens',novos.split(';'));
 
+// Músicas: sai sertanejo, forró, axé e parte do pagode; entram internacionais
+const FORA=['Chitãozinho e Xororó','Leandro e Leonardo','Zezé Di Camargo e Luciano','João Paulo e Daniel','Bruno e Marrone','Victor e Leo','Jorge e Mateus','Henrique e Juliano','Marília Mendonça','Maiara e Maraisa','Gusttavo Lima','Michel Teló','Luan Santana','Paula Fernandes','Almir Sater','Sérgio Reis','Wesley Safadão','Calcinha Preta','Calypso','Falamansa','Chiclete com Banana','É o Tchan','Molejo','Art Popular','Exaltasamba','Sorriso Maroto','Raça Negra','Só Pra Contrariar'];
+T['Músicas']=T['Músicas'].filter(o=>!FORA.includes(o.split('|')[2]));
+const pares=s=>s.split(';').flatMap(g=>{const i=g.indexOf(':'),a=g.slice(0,i);return g.slice(i+1).split(',').map(t=>[a,t])});
+junta('Músicas',pares(`Linkin Park:In the End,Numb,Somewhere I Belong;Green Day:Boulevard of Broken Dreams,American Idiot,Wake Me Up When September Ends,Basket Case;Coldplay:Yellow,The Scientist,Clocks,Viva la Vida,Fix You,Paradise;The Killers:Mr. Brightside,Somebody Told Me;Evanescence:Bring Me to Life,My Immortal;Avril Lavigne:Complicated,Sk8er Boi,Girlfriend,My Happy Ending;The White Stripes:Seven Nation Army;Red Hot Chili Peppers:Californication,Otherside,Can't Stop,Under the Bridge;Foo Fighters:The Pretender,Everlong,Best of You;System of a Down:Chop Suey!,Toxicity;Franz Ferdinand:Take Me Out;Arctic Monkeys:Do I Wanna Know?;The Strokes:Last Nite;Oasis:Wonderwall,Don't Look Back in Anger;Radiohead:Creep;Nickelback:How You Remind Me,Photograph;Simple Plan:Welcome to My Life,Perfect;Good Charlotte:The Anthem;Blink-182:All the Small Things,I Miss You;Paramore:Misery Business,Decode;My Chemical Romance:Welcome to the Black Parade;Fall Out Boy:Sugar We're Goin Down;The Fray:How to Save a Life;Keane:Somewhere Only We Know;Maroon 5:This Love,She Will Be Loved,Sunday Morning,Moves Like Jagger,Sugar;OneRepublic:Apologize,Counting Stars;Snow Patrol:Chasing Cars;Amy Winehouse:Rehab,Back to Black,Valerie;Britney Spears:Toxic,Oops! I Did It Again,Womanizer;Christina Aguilera:Beautiful,Genie in a Bottle;Beyoncé:Crazy in Love,Single Ladies,Irreplaceable;Rihanna:Don't Stop the Music,Diamonds,We Found Love,Only Girl;Lady Gaga:Poker Face,Just Dance,Alejandro,Telephone;Katy Perry:I Kissed a Girl,Firework,Hot n Cold,Teenage Dream,Roar;Black Eyed Peas:I Gotta Feeling,Where Is the Love?,Boom Boom Pow;Shakira:Hips Don't Lie,Whenever Wherever;Nelly Furtado:Promiscuous,Say It Right,I'm Like a Bird;Justin Timberlake:SexyBack,Cry Me a River,Can't Stop the Feeling!;Usher:Yeah!,DJ Got Us Fallin' in Love;Eminem:Lose Yourself,Without Me,The Real Slim Shady;50 Cent:In da Club;OutKast:Hey Ya!;Gnarls Barkley:Crazy;Gorillaz:Feel Good Inc.,Clint Eastwood;Kanye West:Stronger;Akon:Lonely,Smack That;Sean Paul:Temperature;The Pussycat Dolls:Don't Cha,Buttons;Destiny's Child:Say My Name,Survivor;Alicia Keys:No One,If I Ain't Got You;Mariah Carey:We Belong Together;Kelly Clarkson:Since U Been Gone,Because of You;P!nk:So What,Just Give Me a Reason;Gwen Stefani:Hollaback Girl,The Sweet Escape;Fergie:Big Girls Don't Cry;Leona Lewis:Bleeding Love;James Blunt:You're Beautiful;Daniel Powter:Bad Day;Jason Mraz:I'm Yours;Colbie Caillat:Bubbly;Miley Cyrus:Party in the U.S.A.,Wrecking Ball;Taylor Swift:Love Story,You Belong with Me,Shake It Off;Adele:Rolling in the Deep,Hello;Bruno Mars:Just the Way You Are,Grenade,Locked Out of Heaven;Justin Bieber:Baby,Sorry;One Direction:What Makes You Beautiful;Jonas Brothers:Burnin' Up;Robbie Williams:Feel,Angels;Kylie Minogue:Can't Get You Out of My Head;Madonna:Hung Up;Daft Punk:One More Time,Get Lucky;David Guetta:Titanium;Pharrell Williams:Happy;Owl City:Fireflies;Los Del Rio:Macarena;Ricky Martin:Livin' la Vida Loca;RBD:Rebelde;Pitbull:Give Me Everything;Flo Rida:Low;Taio Cruz:Dynamite;Kesha:TiK ToK;LMFAO:Party Rock Anthem;Carly Rae Jepsen:Call Me Maybe;Gotye:Somebody That I Used to Know;The Weeknd:Blinding Lights;Imagine Dragons:Radioactive,Believer;AC/DC:Back in Black,Highway to Hell;Metallica:Enter Sandman,Nothing Else Matters;Aerosmith:I Don't Want to Miss a Thing;Queen:Don't Stop Me Now,Another One Bites the Dust;U2:Beautiful Day,Vertigo`)
+ .concat([['Train','Hey, Soul Sister']]).map(([a,t])=>`${a} ${t}|${t}|${a}`));
+junta('Karaokê',pares(`Legião Urbana:Faroeste Caboclo,Há Tempos,Quase Sem Querer,Será,Índios;Cazuza:O Tempo Não Para,Codinome Beija-Flor,Brasil;Barão Vermelho:Por Você,Bete Balanço;Titãs:Sonífera Ilha,Flores,Marvin;Paralamas do Sucesso:Óculos,Alagados;Skank:Sutilmente,Resposta,Jackie Tequila;Jota Quest:Na Moral,Do Seu Lado,Encontrar Alguém;Capital Inicial:Quatro Vezes Você;Charlie Brown Jr:Zóio de Lula,Dias de Luta Dias de Glória;O Rappa:Pescador de Ilusões,Minha Alma;Pitty:Na Sua Estante,Máscara;CPM 22:Regina Let's Go;NX Zero:Razões e Emoções;Detonautas:Olhos Certos;Léo Jaime:A Fórmula do Amor;Kid Abelha:Pintura Íntima;RPM:Olhar 43;Ultraje a Rigor:Inútil;Engenheiros do Hawaii:Infinita Highway;Lobão:Me Chama;Marina Lima:Fullgás;Rita Lee:Mania de Você,Erva Venenosa;Raul Seixas:Gita;Tim Maia:Azul da Cor do Mar,Descobridor dos Sete Mares,Sossego;Roberto Carlos:Detalhes,Outra Vez,É Proibido Fumar;Caetano Veloso:Alegria Alegria,Leãozinho,Você É Linda;Gilberto Gil:Aquele Abraço,Andar com Fé,Esperando na Janela;Chico Buarque:A Banda;Elis Regina:Como Nossos Pais;Milton Nascimento:Canção da América,Maria Maria;Djavan:Sina,Eu Te Devoro,Se;Lulu Santos:Apenas Mais uma de Amor,Um Certo Alguém;Marisa Monte:Amor I Love You,Ainda Bem;Cássia Eller:O Segundo Sol;Nando Reis:Relicário,Por Onde Andei;Ana Carolina:Quem de Nós Dois,Garganta;Natiruts:Presente de um Beija-Flor,Quero Ser Feliz Também;Cidade Negra:A Estrada,Onde Você Mora,Firmamento;Armandinho:Desenho de Deus;Seu Jorge:Amiga da Minha Mulher,Carolina;Zeca Pagodinho:Vai Vadiar;Martinho da Vila:Canta Canta Minha Gente;Beth Carvalho:Vou Festejar;Fundo de Quintal:O Show Tem Que Continuar;Gonzaguinha:Explode Coração;Exaltasamba:Me Apaixonei pela Pessoa Errada;Art Popular:Pimpolho;Molejo:Dança da Vassoura;Sorriso Maroto:Assim Você Mata o Papai;Thiaguinho:Ousadia e Alegria;Claudinho e Buchecha:Só Love;Sandy e Junior:A Lenda,Vamo Pulá;Kelly Key:Baba;Daniela Mercury:O Canto da Cidade;É o Tchan:Segura o Tchan;Chitãozinho e Xororó:Fio de Cabelo;Bruno e Marrone:Choram as Rosas;Victor e Leo:Borboletas;Jorge e Mateus:Pode Chorar;Gusttavo Lima:Balada;Marília Mendonça:Todo Mundo Vai Sofrer`).map(([a,t])=>`${a} ${t}|${t}|12`));
+
+// separa os desenhos (e games) dos personagens de filmes e séries
+{const a=T.Personagens.map(x=>x.split('|')[0]),soltos=['Shrek (character)','Elsa (Frozen)','Homer Simpson',"Monica (Monica's Gang)",'Jimmy Five'],
+ i=a.indexOf('Mickey Mouse'),j=a.indexOf('Steve (Minecraft)'),d=new Set([...a.slice(i,j+1),...soltos]);
+ T.Desenhos=T.Personagens.filter(x=>d.has(x.split('|')[0]));T.Personagens=T.Personagens.filter(x=>!d.has(x.split('|')[0]))}
+
 let ac;
 function fx(p,ok,extra){
  if(ac)(ok?[523,659,784,1047]:[220,155]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*(ok?.11:.22);o.type=ok?'triangle':'sawtooth';o.frequency.value=f;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.3)});
@@ -326,8 +365,9 @@ function tv(){
  function startMusic(){
   if(mode!=='lobby')return;
   ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();if(music)return;
-  const notes=[523,659,784,659,880,784,659,587,523,587,659,784,698,659,587,494];let i=0;
-  music=setInterval(()=>{tone(notes[i%16],.35,.07);if(i%4===0)tone([131,175,147,196][(i/4)%4],1,.12);i++},300);
+  // música do menu: lenta, em lá menor (Am, F, C, E)
+  const notes=[440,523,659,523,349,440,523,440,392,523,659,523,330,415,494,415],baixo=[220,175,131,165];let i=0;
+  music=setInterval(()=>{tone(notes[i%16],1.8,.06);if(i%4===0)tone(baixo[(i/4)%4],3,.08);i++},650);
  }
  document.addEventListener('pointerdown',startMusic);document.addEventListener('keydown',startMusic);
  function lobby(){
@@ -377,8 +417,8 @@ function tv(){
  }
  const points=()=>10;
  const VALE={t:15,a:10},NOME={t:'a música',a:'o cantor'};
- const APELIDOS={'Paralamas do Sucesso':['paralamas'],'Legião Urbana':['legião'],'Charlie Brown Jr':['charlie brown'],'Jorge Ben Jor':['jorge ben'],'Chitãozinho e Xororó':['chitãozinho'],'Engenheiros do Hawaii':['engenheiros'],'Zezé Di Camargo e Luciano':['zezé di camargo','zezé'],'Barão Vermelho':['barão'],'Chiclete com Banana':['chiclete'],'Só Pra Contrariar':['spc'],'The Beatles':['beatles'],'The Police':['police']};
- const certa=k=>k==='t'?q.r[0]:q.r[1],aceitas=k=>k==='t'?[q.r[0]]:[q.r[1],...(APELIDOS[q.r[1]]||[])];
+ const APELIDOS={'P!nk':['pink'],'AC/DC':['acdc'],'Red Hot Chili Peppers':['red hot'],'Guns N\' Roses':['guns'],'Black Eyed Peas':['black eyed'],'The Pussycat Dolls':['pussycat'],'Paralamas do Sucesso':['paralamas'],'Legião Urbana':['legião'],'Charlie Brown Jr':['charlie brown'],'Jorge Ben Jor':['jorge ben'],'Chitãozinho e Xororó':['chitãozinho'],'Engenheiros do Hawaii':['engenheiros'],'Zezé Di Camargo e Luciano':['zezé di camargo','zezé'],'Barão Vermelho':['barão'],'Chiclete com Banana':['chiclete'],'Só Pra Contrariar':['spc'],'The Beatles':['beatles'],'The Police':['police']};
+ const certa=k=>k==='t'?q.r[0]:q.r[1],aceitas=k=>k==='t'?[q.r[0]]:[q.r[1],q.r[1].replace(/^The /,''),...(APELIDOS[q.r[1]]||[])];
  const partes=['t','a'];
  const erro=(said,k)=>Math.min(...aceitas(k).map(a=>dist(norm(said),norm(a))/Math.max(1,norm(a).length)));
  const provavel=said=>[...partes].sort((a,b)=>erro(said,a)-erro(said,b))[0];
@@ -397,7 +437,7 @@ function tv(){
  function openVote(id,text,k){holder=last=null;k=q.k==='Músicas'?k||provavel(text):null;vote={id,text,k};wait=20;audio?.pause();msg='';ref.update({vote:{id,text,certa:k?certa(k):q.r[0]},votes:null,turn:null,answer:null});render()}
  function close(ok){const{id,k}=vote;vote=null;if(!ok)fx(S.players[id],false);ok?(k?musica(id,k):win(id,10)):reveal('Resposta não aceita.')}
  function count(){const v=Object.values(S.votes||{});close(v.filter(Boolean).length>v.length/2)}
- const foto=()=>q.k==='Celebridades'||q.k==='Personagens'||q.x.startsWith('img/');
+ const foto=()=>q.k==='Celebridades'||q.k==='Personagens'||q.k==='Desenhos'||q.x.startsWith('img/');
  function ask(){
   q=list[n];left=full=q.flash?5:foto()?30:20;paused=false;counts[q.id]=(counts[q.id]||0)+1;store('usadas',JSON.stringify(counts));done=false;audio?.pause();img=audio=last=holder=null;
   msg='Quem souber, aperte o botão.';vote=null;
@@ -407,7 +447,7 @@ function tv(){
    if(v&&trocas<5){trocas++;list[n]={...v,flash:q.flash};ask()}else{msg='Não carregou. Clique em revelar para pular.';render()}};
   const load=src=>{const i=new Image();i.onload=()=>{if(q===cur){img=i;draw()}};i.onerror=fail;i.src=src};
   if(q.k==='Bandeiras')load(`https://flagcdn.com/w640/${q.x}.png`);
-  if(foto()){if(/^(https?:|img\/)/.test(q.x))load(q.x);else fetch(`https://${q.k==='Personagens'?'en':'pt'}.wikipedia.org/api/rest_v1/page/summary/`+encodeURIComponent(q.x)).then(r=>r.json()).then(d=>load(d.thumbnail.source)).catch(fail)}
+  if(foto()){if(/^(https?:|img\/)/.test(q.x))load(q.x);else fetch(`https://${q.k==='Personagens'||q.k==='Desenhos'?'en':'pt'}.wikipedia.org/api/rest_v1/page/summary/`+encodeURIComponent(q.x)).then(r=>r.json()).then(d=>load(d.thumbnail.source)).catch(fail)}
   if(q.k==='Músicas'||q.k==='Karaokê'){const cb='itunes'+(++seq),limpa=t=>norm(t).replace(/\b(e|and)\b/g,'').replace(/ /g,'');
    const titulo=limpa(q.r[0]),artista=limpa(q.x.slice(0,-q.r[0].length));
    window[cb]=d=>{delete window[cb];const u=d.results.find(t=>{const a=limpa(t.artistName);return t.previewUrl&&(a.includes(artista)||artista.includes(a))&&limpa(t.trackName).includes(titulo)})?.previewUrl;
@@ -423,10 +463,10 @@ function tv(){
  }
  function draw(){const c=document.getElementById('pic');if(!c||!img)return;
   c.width=480;c.height=480*img.height/img.width;const x=c.getContext('2d');
-  const andou=1-left/full,w=done?480:Math.round(foto()?130+andou*170:100+andou*120),t=el('canvas',{width:w,height:Math.max(1,Math.round(w*img.height/img.width))});
+  const andou=1-left/full,w=done?480:Math.round(foto()?100+andou*200:80+andou*140),t=el('canvas',{width:w,height:Math.max(1,Math.round(w*img.height/img.width))});
   t.getContext('2d').drawImage(img,0,0,t.width,t.height);x.imageSmoothingEnabled=false;x.drawImage(t,0,0,c.width,c.height)}
  function render(){
-  const title={Filmes:'Qual é o filme?',Jogos:'Qual é o jogo?',Personagens:'Quem é o personagem?',Celebridades:'Quem é?',Músicas:'Qual é a música ou quem canta?',Bandeiras:'De que país é a bandeira?',Karaokê:'Quando a música parar, cante o próximo verso!'}[q.k];
+  const title={Filmes:'Qual é o filme?',Jogos:'Qual é o jogo?',Personagens:'Quem é o personagem?',Desenhos:'Quem é o personagem do desenho ou game?',Celebridades:'Quem é?',Músicas:'Qual é a música ou quem canta?',Bandeiras:'De que país é a bandeira?',Karaokê:'Quando a música parar, cante o próximo verso!'}[q.k];
   app.replaceChildren(rank(),el('p',{className:'perg'},el('small',{textContent:`Pergunta ${n+1} de ${list.length}`}),title),
    !foto()&&(q.k==='Filmes'||q.k==='Jogos')?el('div',{className:'emoji',textContent:q.x}):q.k==='Músicas'||q.k==='Karaokê'?el('div',{className:'emoji'},'🎤 ',btn('Tocar do começo',()=>{if(audio){audio.currentTime=0;audio.play()}}),done&&q.k==='Karaokê'?btn('Ouvir a continuação',()=>{audio.currentTime=+q.r[1];audio.play()}):''):el('canvas',{id:'pic'}),
    el('p',{id:'time',className:'tempo',textContent:left+' s'}),msg?el('p',{className:'msg',textContent:msg}):'',
