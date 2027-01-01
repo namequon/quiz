@@ -470,11 +470,11 @@ function tv(){
    const s=el('script',{src:'https://itunes.apple.com/search?country=BR&entity=song&limit=15&callback='+cb+'&term='+encodeURIComponent(q.x),onerror:fail,onload:()=>s.remove()});document.body.append(s)}
   render();clearInterval(timer);
   timer=setInterval(()=>{if(done||paused)return;
-   if(vote){if(voters()&&--wait<=0)count();return}
+   if(vote){if(voters()){if(--wait<=0)count();else{const t=document.getElementById('time');if(t)t.textContent=`Votação: ${wait} s`}}return}
    if(holder){if(q.k!=='Karaokê'&&--wait<=0)miss('Tempo de resposta esgotado.');return}
    if((q.k==='Músicas'&&!audio)||(q.k==='Karaokê'&&!(audio&&audio.currentTime>=+q.r[1]))||((q.k==='Bandeiras'||foto())&&!img))return;
    left--;if(left>0&&left<=5)tone(880,.08);draw();const t=document.getElementById('time');if(t)t.textContent=left+' s';
-   if(left<=0){reveal('Tempo esgotado.');if(!cur.flash)setTimeout(()=>{if(mode==='game'&&q===cur&&done)next()},cur.k==='Karaokê'?15000:6000)}},1000);
+   if(left<=0){reveal('Tempo esgotado.')}},1000);
  }
  function draw(){const c=document.getElementById('pic');if(!c||!img)return;
   c.width=480;c.height=480*img.height/img.width;const x=c.getContext('2d');
@@ -500,7 +500,8 @@ function tv(){
  }
  function miss(text,said){const id=holder;holder=null;last=said?{id,text:said}:null;fx(S.players[id],false);msg=text;ref.update({['locked/'+id]:true,turn:null,answer:null});audio?.play().catch(()=>{});render()}
  function win(id,v,oque){const p=S.players[id];done=true;holder=null;fx(p,true,oque&&` acertou ${oque}! +${v}`);const st=stats[id]=stats[id]||{n:0,m:0,t:99};st.n++;if(q.k==='Músicas'||q.k==='Karaokê')st.m++;st.t=Math.min(st.t,buzzed);ref.child('players/'+id+'/pts').set((p.pts||0)+v);reveal(oque?`${p.nome} acertou ${oque}: +${v} pontos!`:`${p.nome} ganhou ${v} pontos!`)}
- function reveal(text){done=true;holder=null;vote=null;audio?.pause();msg=`${text} Resposta: ${q.r[0]}${q.k==='Músicas'?', de '+q.r[1]:''}.`;ref.update({vote:null,votes:null,turn:null,answer:null,state:{phase:'done',n}});render();if(q.flash){const at=n;setTimeout(()=>{if(mode==='game'&&done&&n===at)next()},3000)}}
+ function reveal(text){done=true;holder=null;vote=null;audio?.pause();msg=`${text} Resposta: ${q.r[0]}${q.k==='Músicas'?', de '+q.r[1]:''}.`;ref.update({vote:null,votes:null,turn:null,answer:null,state:{phase:'done',n}});render();
+  const cur=q;setTimeout(()=>{if(mode==='game'&&q===cur&&done)next()},q.flash?3000:q.k==='Karaokê'?15000:6000)}
  function podium(){audio?.pause();mode='end';clearInterval(timer);record();ref.child('state').set({phase:'lobby'});
   app.replaceChildren(el('h1',{textContent:'🏆 Pódio'}),rank(),award('⚡ Mais rápido no botão',v=>100-v.t),award('🎯 Mais acertos',v=>v.n),award('🎵 Campeão das músicas',v=>v.m),el('br'),btn('Jogar de novo',()=>{mode='lobby';lobby()}))}
 }
