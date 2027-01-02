@@ -452,6 +452,8 @@ junta('Jogos',M(`🗡️🛡️🧝|Zelda|the legend of zelda;🥷🐢|Tartaruga
 junta('Desenhos',M(`Dora the Explorer|Dora|dora a aventureira;Ben Tennyson|Ben 10;Dexter (Dexter's Laboratory)|Dexter;Johnny Bravo|Johnny Bravo;Courage the Cowardly Dog|Coragem;Popeye|Popeye;Garfield|Garfield;Snoopy|Snoopy;Sonic the Hedgehog (character)|Sonic;Kirby (character)|Kirby;Donkey Kong (character)|Donkey Kong;Vegeta|Vegeta;Sailor Moon (character)|Sailor Moon;Phineas Flynn|Phineas;Finn the Human|Finn;Winnie-the-Pooh|Ursinho Pooh|pooh`));
 
 T['Personagens de Naruto']=['Uzumaki, Naruto|Naruto', 'Uchiha, Sasuke|Sasuke', 'Haruno, Sakura|Sakura', 'Hatake, Kakashi|Kakashi', 'Uchiha, Itachi|Itachi', 'Gaara|Gaara', 'Hyuuga, Hinata|Hinata', 'Nara, Shikamaru|Shikamaru', 'Rock Lee|Rock Lee|lee', 'Hyuuga, Neji|Neji', 'Jiraiya|Jiraiya|jiraya', 'Orochimaru|Orochimaru', 'Tsunade|Tsunade', 'Yamanaka, Ino|Ino', 'Akimichi, Chouji|Choji|chouji', 'Inuzuka, Kiba|Kiba', 'Aburame, Shino|Shino', 'Umino, Iruka|Iruka', 'Momochi, Zabuza|Zabuza', 'Haku|Haku', 'Temari|Temari', 'Kankurou|Kankuro', 'Maito, Gai|Gai|might guy|guy', 'Sarutobi, Asuma|Asuma', 'Yuuhi, Kurenai|Kurenai', 'Sarutobi, Hiruzen|Hiruzen|terceiro hokage|sarutobi', 'Yakushi, Kabuto|Kabuto', 'Tenten|Tenten', 'Sarutobi, Konohamaru|Konohamaru', 'Hoshigaki, Kisame|Kisame', 'Namikaze, Minato|Minato|quarto hokage'];
+T['Aberturas']=`The Rembrandts;I'll Be There for You|Friends;Ramin Djawadi;Main Title|Game of Thrones|got;The Solids;Hey Beautiful|How I Met Your Mother|himym;Barenaked Ladies;Big Bang Theory|The Big Bang Theory|big bang;Phantom Planet;California|The O.C.|oc;Remy Zero;Save Me|Smallville;Gavin DeGraw;I Don't Want to Be|One Tree Hill|lances da vida;Paula Cole;I Don't Want to Wait|Dawson's Creek;Kyle Dixon;Stranger Things|Stranger Things;Lazlo Bane;Superman|Scrubs;The Who;Who Are You|CSI;Massive Attack;Teardrop|House|doutor house;Danny Elfman;The Simpsons|Os Simpsons|simpsons;Dave Porter;Breaking Bad|Breaking Bad;Rodrigo Amarante;Tuyo|Narcos;Alabama 3;Woke Up This Morning|Família Soprano|the sopranos|sopranos;Curtis Stigers;This Life|Sons of Anarchy`.match(/[^;|]+;[^;]+/g);
+const MUS=['Músicas','Karaokê','Aberturas'];
 const chaveNome=n=>n.toLowerCase().replace(/ou/g,'o').replace(/uu/g,'u').split(/[ ,]+/).filter(Boolean).sort().join(' ');
 let elenco;
 const pagina=p=>fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
@@ -497,7 +499,14 @@ function tv(){
  ref.child('state').set({phase:'lobby'});ref.update({turn:null,answer:null,locked:null});
  const pick=new Set(Object.keys(T));let total=10,teams=false,flash=false,paused=false,stats={},music=null,full=20,buzzed=0;
  const json=k=>JSON.parse(store(k)||'{}'),counts=json('usadas');
+ const cfg=json('cfg');let modo=cfg.modo||'Quiz';total=cfg.total||10;teams=!!cfg.teams;flash=!!cfg.flash;
+ if(cfg.pick){pick.clear();cfg.pick.filter(k=>T[k]).forEach(k=>pick.add(k))}
+ const doModo=k=>MUS.includes(k)===(modo==='Música'),ativos=()=>[...pick].filter(doModo);
  ref.on('value',s=>{S=s.val()||{};
+  const c=S.cmd;if(c){ref.child('cmd').remove();
+   if(mode==='lobby'&&c==='c'&&modo!=='Desenho'&&ativos().length&&players().length)return start();
+   if(mode==='game'){if(c==='p'&&!done)return pause();if(c==='s'&&!done)return next();if(c==='r')return done?next():vote?reveal(''):fim('')}
+   return}
   if(mode==='lobby')lobby();
   if(mode!=='game'||done)return;
   if(S.turn&&S.turn!==holder&&S.players?.[S.turn]){holder=S.turn;wait=15;buzzed=full-left;calar();audio?.pause();msg=S.players[holder].nome+(q.k==='Karaokê'?', continue a música!':', fale agora!');render()}
@@ -526,10 +535,9 @@ function tv(){
    el('div',{className:'menu'},
     box('1. Entre pelo celular',qr,el('p',{textContent:'Sala '+sala})),
     box(`2. Jogadores (${ps.length})`,ps.length?el('div',{className:'row'},...ps.map(([id,p])=>el('span',{},face(p,teams?(p.time?' 🟢':' 🔵'):''),teams?btn('⇄',()=>ref.child('players/'+id+'/time').set(p.time?0:1),{title:'Trocar time'}):'',btn('✖',()=>remove(id),{className:'off'})))):el('p',{textContent:'Aponte a câmera para o QR code.'})),
-    box('3. Temas',el('div',{className:'temas'},...Object.keys(T).map(k=>chip(k,pick.has(k),()=>{pick.has(k)?pick.delete(k):pick.add(k);lobby()})))),
-    box('4. Opções',el('div',{className:'row'},sel,chip('Times',teams,()=>{teams=!teams;lobby()}),chip('⚡ Relâmpago no final',flash,()=>{flash=!flash;lobby()})))),
-   btn('▶ Começar',start,{className:'go',disabled:!ps.length||!pick.size}),
-   btn('🎨 Desenhe e Adivinhe (2+ jogadores)',escolher,{className:'go',disabled:ps.length<2}),
+    box('3. Modo',el('div',{className:'row'},...['Quiz','Música','Desenho'].map(m=>chip(m,modo===m,()=>{modo=m;lobby()})))),
+    modo==='Desenho'?'':box('4. Temas e opções',el('div',{className:'temas'},...Object.keys(T).filter(doModo).map(k=>chip(k,pick.has(k),()=>{pick.has(k)?pick.delete(k):pick.add(k);lobby()}))),el('div',{className:'row'},sel,chip('Times',teams,()=>{teams=!teams;lobby()}),modo==='Quiz'?chip('⚡ Relâmpago no final',flash,()=>{flash=!flash;lobby()}):''))),
+   modo==='Desenho'?btn('🎨 Escolher temas do desenho',escolher,{className:'go',disabled:ps.length<2}):btn('▶ Começar',start,{className:'go',disabled:!ps.length||!ativos().length}),
    el('p',{textContent:wins?'🏆 Vitórias: '+wins:''}),
    btn('Encerrar sala',()=>{ref.off();ref.remove();store('sala','');location.reload()},{className:'off'}));
   new QRCode(qr,{text:url,width:200,height:200});
@@ -585,10 +593,11 @@ function tv(){
   names.forEach(k=>h[k]=(h[k]||0)+1);store('campeoes',JSON.stringify(h))}
  function start(){
   stopMusic();stats={};trocas=0;
+  store('cfg',JSON.stringify({modo,total,teams,flash,pick:[...pick]}));
   ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
-  const filas=[...pick].map(k=>pool(k).filter(v=>!quebradas.has(v.id)).sort(least)).sort(()=>Math.random()-.5);list=[];
+  const filas=ativos().map(k=>pool(k).filter(v=>!quebradas.has(v.id)).sort(least)).sort(()=>Math.random()-.5);list=[];
   for(let i=0;list.length<total&&i<500;i++)filas.forEach(f=>{if(f[i]&&list.length<total)list.push(f[i])});list.sort(()=>Math.random()-.5);
-  if(flash)list.push(...pool('Bandeiras').filter(v=>!list.some(w=>w.id===v.id)).sort(least).slice(0,5).map(v=>({...v,flash:true})));
+  if(flash&&modo==='Quiz')list.push(...pool('Bandeiras').filter(v=>!list.some(w=>w.id===v.id)).sort(least).slice(0,5).map(v=>({...v,flash:true})));
   players().forEach(([id])=>ref.child('players/'+id+'/pts').set(0));
   n=0;mode='game';stopMusic();ask();
  }
@@ -604,25 +613,30 @@ function tv(){
  function responder(a){
   if(q.k==='Músicas'){const certo=partes.find(k=>a.some(t=>match(t,aceitas(k))));
    if(certo)return musica(holder,certo);
-   const k=provavel(a[0]);if(near(a[0],aceitas(k)))return openVote(holder,a[0],k)}
-  else{if(a.some(t=>match(t,q.r)))return win(holder,points());if(near(a[0],q.r))return openVote(holder,a[0])}
+   const k=provavel(a[0]);if(near(a[0],aceitas(k))){guarda({id:holder,text:a[0],k});return miss('Quase! Fica guardado para a votação no final.')}}
+  else{if(a.some(t=>match(t,q.r)))return win(holder,points());if(near(a[0],q.r)){guarda({id:holder,text:a[0]});return miss('Quase! Fica guardado para a votação no final.')}}
   miss(`Entendi “${a[0]}”. Não é essa.`,a[0])}
- let vote=null;
+ let vote=null,quase=[],tries={},julgando=false;
+ const guarda=c=>{quase=quase.filter(v=>v.id!==c.id).concat(c)};
+ function fim(text){
+  quase=quase.filter(v=>S.players?.[v.id]);
+  if(!quase.length)return reveal(text);
+  julgando=true;const c=quase.shift();openVote(c.id,c.text,c.k)}
  const rank=()=>{const a=players().sort((x,y)=>(y[1].pts||0)-(x[1].pts||0)),top=a[0]?.[1].pts||0;
   return el('div',{className:'row rank'},teams?el('span',{className:'p',textContent:`🔵 Azul ${teamPts(0)} | 🟢 Verde ${teamPts(1)}`}):'',...a.map(([,p],i)=>{const lead=top>0&&(p.pts||0)===top,f=face(p,`: ${p.pts||0}`);f.prepend(lead?'👑 ':`${i+1}º `);if(teams)f.append(p.time?' 🟢':' 🔵');if(lead)f.classList.add('lead');return f}))};
  const voters=()=>players().filter(([id])=>id!==vote.id).length;
  function openVote(id,text,k){holder=last=null;k=q.k==='Músicas'?k||provavel(text):null;vote={id,text,k};wait=20;audio?.pause();msg='';ref.update({vote:{id,text,certa:k?certa(k):q.r[0]},votes:null,turn:null,answer:null});render()}
- function close(ok){const{id,k}=vote;vote=null;if(!ok)fx(S.players[id],false);if(ok)return k?musica(id,k):win(id,10);msg='Resposta não aceita. Podem palpitar de novo!';ref.update({vote:null,votes:null});if(!paused)audio?.play().catch(()=>{});render()}
+ function close(ok){const{id,k}=vote;vote=null;if(!ok)fx(S.players[id],false);if(ok)return k?musica(id,k):win(id,10);if(julgando)return fim('Ninguém levou essa.');msg='Não foi aceito. Podem palpitar!';ref.update({vote:null,votes:null});if(!paused)audio?.play().catch(()=>{});render()}
  function count(){const v=Object.values(S.votes||{});close(v.filter(Boolean).length>v.length/2)}
  const foto=()=>(q.k==='Jogos'&&!q.semImg)||q.k==='Personagens de Naruto'||q.k==='Séries'||q.k==='Celebridades'||q.k==='Personagens'||q.k==='Desenhos'||q.x.startsWith('img/');
  const calar=()=>window.speechSynthesis?.cancel();
- function narrar(){calar();if(!window.speechSynthesis||q.k==='Músicas'||q.k==='Karaokê')return;
+ function narrar(){calar();if(!window.speechSynthesis||MUS.includes(q.k))return;
   const t={Filmes:'Qual é o filme?',Jogos:'Qual é o jogo?',Personagens:'Quem é o personagem?',Desenhos:'Quem é o personagem do desenho ou game?',Celebridades:'Quem é?','Personagens de Naruto':'Que personagem de Naruto é este?','Séries':'De que série é este personagem?',Bandeiras:'De que país é a bandeira?'}[q.k]||q.x.replace(/×/g,' vezes ').replace(/÷/g,' dividido por ').replace(/−/g,' menos ');
   const u=new SpeechSynthesisUtterance(t),v=speechSynthesis.getVoices().filter(v=>/^pt[-_]BR/i.test(v.lang));
   u.lang='pt-BR';u.voice=v.find(v=>/natural|google|francisca|luciana/i.test(v.name))||v[0]||null;u.rate=1;speechSynthesis.speak(u)}
  function ask(){
   q=list[n];left=full=q.flash?5:foto()||['Conhecimentos Gerais','Novelas'].includes(q.k)?30:20;paused=false;counts[q.id]=(counts[q.id]||0)+1;store('usadas',JSON.stringify(counts));done=false;audio?.pause();img=audio=last=holder=null;
-  msg='Quem souber, aperte o botão.';vote=null;
+  msg='Quem souber, aperte o botão.';vote=null;quase=[];tries={};julgando=false;
   ref.update({vote:null,votes:null,turn:null,answer:null,locked:null,state:{phase:'ask',n,k:q.k}});
   const cur=q,ok=()=>q===cur&&!done,fail=()=>{if(!ok()||vote||holder)return;quebradas.add(q.id);
    const v=pool(q.k).filter(v=>!quebradas.has(v.id)&&!list.some(w=>w.id===v.id)).sort(least)[0];
@@ -634,42 +648,46 @@ function tv(){
   else if(q.k==='Jogos'){if(foto()){const W={'Super Mario':'Super Mario','Sonic':'Sonic the Hedgehog','GTA':'Grand Theft Auto V','Zelda':'The Legend of Zelda','God of War':'God of War (2018 video game)','FIFA':'FIFA (video game series)','Fortnite':'Fortnite','Free Fire':'Free Fire (video game)','Donkey Kong':'Donkey Kong','Candy Crush':'Candy Crush Saga','Jogo da Cobrinha':'Snake (video game genre)','Crash Bandicoot':'Crash Bandicoot','Spyro':'Spyro','The Witcher':'The Witcher 3: Wild Hunt','Halo':'Halo: Combat Evolved','Metal Gear Solid':'Metal Gear Solid (1998 video game)','Plants vs Zombies':'Plants vs. Zombies (video game)','Plants vs. Zombies':'Plants vs. Zombies (video game)','Campo Minado':'Minesweeper (video game)','Paciência':'Patience (game)','Portal':'Portal (video game)','Doom':'Doom (1993 video game)','Kirby':'Kirby (series)','Yoshi':'Yoshi','Slender':'Slender: The Eight Pages','SimCity':'SimCity','Ocarina of Time':'The Legend of Zelda: Ocarina of Time','Tartarugas Ninja':"Teenage Mutant Ninja Turtles: Shredder's Revenge",'Pac-Man':'Pac-Man','Pokémon':'Pokémon (video game series)','Roblox':'Roblox'};
    fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(W[q.r[0]]||q.r[0])).then(r=>r.json()).then(d=>load(d.thumbnail.source)).catch(()=>{if(ok()){cur.semImg=true;render()}})}}
   else if(foto()){if(/^(https?:|img\/)/.test(q.x))load(q.x);else fetch(`https://${q.k==='Personagens'||q.k==='Desenhos'?'en':'pt'}.wikipedia.org/api/rest_v1/page/summary/`+encodeURIComponent(q.x)).then(r=>r.json()).then(d=>load(d.thumbnail.source)).catch(fail)}
-  if(q.k==='Músicas'||q.k==='Karaokê'){const cb='itunes'+(++seq),limpa=t=>norm(t).replace(/\b(e|and)\b/g,'').replace(/ /g,'');
-   const titulo=limpa(q.r[0]),artista=limpa(q.x.slice(0,-q.r[0].length));
+  if(MUS.includes(q.k)){const cb='itunes'+(++seq),limpa=t=>norm(t).replace(/\b(e|and)\b/g,'').replace(/ /g,'');
+   const ab=q.k==='Aberturas'&&q.x.split(';'),titulo=limpa(ab?ab[1]:q.r[0]),artista=limpa(ab?ab[0]:q.x.slice(0,-q.r[0].length));
    window[cb]=d=>{delete window[cb];const u=d.results.find(t=>{const a=limpa(t.artistName);return t.previewUrl&&(a.includes(artista)||artista.includes(a))&&limpa(t.trackName).includes(titulo)})?.previewUrl;
     if(!u)return fail();if(ok()){audio=new Audio(u);const a=audio;a.onerror=fail;if(cur.k==='Karaokê')a.ontimeupdate=()=>{const b=document.getElementById('bar');if(b&&q===cur)b.value=a.currentTime;if(!done&&a.currentTime>=+cur.r[1])a.pause()};if(!holder&&!paused)audio.play().catch(()=>{})}};
-   const s=el('script',{src:'https://itunes.apple.com/search?country=BR&entity=song&limit=15&callback='+cb+'&term='+encodeURIComponent(q.x),onerror:fail,onload:()=>s.remove()});document.body.append(s)}
+   const s=el('script',{src:'https://itunes.apple.com/search?country=BR&entity=song&limit=15&callback='+cb+'&term='+encodeURIComponent(q.x.replace(';',' ')),onerror:fail,onload:()=>s.remove()});document.body.append(s)}
   render();narrar();clearInterval(timer);
+  const p=list[n+1];if(p){const pre=u=>{new Image().src=u};
+   if(p.k==='Bandeiras')pre(`https://flagcdn.com/w640/${p.x}.png`);
+   else if(['Celebridades','Personagens','Desenhos'].includes(p.k)&&!/^(https?:|img\/)/.test(p.x))fetch(`https://${p.k==='Celebridades'?'pt':'en'}.wikipedia.org/api/rest_v1/page/summary/`+encodeURIComponent(p.x)).then(r=>r.json()).then(d=>pre(d.thumbnail.source)).catch(()=>{})}
   timer=setInterval(()=>{if(done||paused)return;
+   Object.entries(S.locked||{}).forEach(([id,v])=>{if(v>0)ref.child('locked/'+id).set(v>1?v-1:null)});
    if(vote){if(voters()){if(--wait<=0)count();else{const t=document.getElementById('time');if(t)t.textContent=`Votação: ${wait} s`}}return}
    if(holder){if(q.k!=='Karaokê'&&--wait<=0)miss('Tempo de resposta esgotado.');return}
-   if((q.k==='Músicas'&&!audio)||(q.k==='Karaokê'&&!(audio&&audio.currentTime>=+q.r[1]))||((q.k==='Bandeiras'||foto())&&!img))return;
+   if(((q.k==='Músicas'||q.k==='Aberturas')&&!audio)||(q.k==='Karaokê'&&!(audio&&audio.currentTime>=+q.r[1]))||((q.k==='Bandeiras'||foto())&&!img))return;
    left--;if(left>0&&left<=5)tone(880,.08);draw();const t=document.getElementById('time');if(t)t.textContent=left+' s';
-   if(left<=0){reveal('Tempo esgotado.')}},1000);
+   if(left<=0){fim('Tempo esgotado.')}},1000);
  }
  function draw(){const c=document.getElementById('pic');if(!c||!img)return;
   c.width=480;c.height=480*img.height/img.width;const x=c.getContext('2d');
   const andou=1-left/full,w=done?480:Math.round(foto()?14*11**andou:12*11**andou),t=el('canvas',{width:w,height:Math.max(1,Math.round(w*img.height/img.width))});
   t.getContext('2d').drawImage(img,0,0,t.width,t.height);x.imageSmoothingEnabled=false;x.drawImage(t,0,0,c.width,c.height)}
  function render(){
-  const title={Filmes:'Qual é o filme?',Jogos:'Qual é o jogo?',Personagens:'Quem é o personagem?',Desenhos:'Quem é o personagem do desenho ou game?',Celebridades:'Quem é?','Personagens de Naruto':'Que personagem de Naruto é este?','Séries':'De que série é este personagem?',Músicas:'Qual é a música ou quem canta?',Bandeiras:'De que país é a bandeira?',Karaokê:'Quando a música parar, cante o próximo verso!'}[q.k]||q.x;
+  const title={Aberturas:'De que série é essa abertura?',Filmes:'Qual é o filme?',Jogos:'Qual é o jogo?',Personagens:'Quem é o personagem?',Desenhos:'Quem é o personagem do desenho ou game?',Celebridades:'Quem é?','Personagens de Naruto':'Que personagem de Naruto é este?','Séries':'De que série é este personagem?',Músicas:'Qual é a música ou quem canta?',Bandeiras:'De que país é a bandeira?',Karaokê:'Quando a música parar, cante o próximo verso!'}[q.k]||q.x;
   app.replaceChildren(rank(),el('p',{className:'perg'},el('small',{textContent:`Pergunta ${n+1} de ${list.length}`}),title),
-   !foto()&&(q.k==='Filmes'||q.k==='Jogos')?el('div',{className:'emoji',textContent:q.x}):q.k==='Músicas'||q.k==='Karaokê'?el('div',{className:'emoji'},'🎤 ',btn('Tocar do começo',()=>{if(audio){audio.currentTime=0;audio.play()}}),done&&q.k==='Karaokê'?btn('Ouvir a continuação',()=>{audio.currentTime=+q.r[1];audio.play()}):''):['Conhecimentos Gerais','Novelas'].includes(q.k)?'':el('canvas',{id:'pic'}),
+   !foto()&&(q.k==='Filmes'||q.k==='Jogos')?el('div',{className:'emoji',textContent:q.x}):MUS.includes(q.k)?el('div',{className:'emoji'},'🎤 ',btn('Tocar do começo',()=>{if(audio){audio.currentTime=0;audio.play()}}),done&&q.k==='Karaokê'?btn('Ouvir a continuação',()=>{audio.currentTime=+q.r[1];audio.play()}):''):['Conhecimentos Gerais','Novelas'].includes(q.k)?'':el('canvas',{id:'pic'}),
    el('p',{id:'time',className:'tempo',textContent:left+' s'}),msg?el('p',{className:'msg',textContent:msg}):'',
    q.k==='Músicas'&&!done?el('div',{className:'row partes'},el('span',{className:'p',textContent:'🎵 Nome da música: 15 pts'}),el('span',{className:'p',textContent:'🎤 Cantor: 10 pts'})):'',
    vote?el('div',{className:'box'},el('p',{textContent:`🗳️ Votem no celular! ${S.players[vote.id]?.nome}: ${vote.text}. Resposta certa: ${vote.k?certa(vote.k):q.r[0]}`}),
     q.k==='Karaokê'?btn('Ouvir a continuação',()=>{audio.currentTime=+q.r[1];audio.play()}):'',
     voters()?'':el('div',{},btn('Aceitar',()=>close(true)),btn('Recusar',()=>close(false)))):'',
    q.k==='Karaokê'&&holder&&!done?btn('🗳️ Já cantou: votar',()=>openVote(holder,'cantou a continuação')):'',
-   last&&!done&&!vote?btn('🗳️ Pôr em votação',()=>openVote(last.id,last.text)):'',
-   btn(!done?'Revelar resposta':n+1<list.length?'Próxima':'Ver pódio',()=>!done?reveal(''):next()),controls());
+   last&&!done&&!vote?btn('🗳️ Guardar para votar no final',()=>{guarda(last);last=null;render()}):'',
+   btn(!done?'Revelar resposta':n+1<list.length?'Próxima':'Ver pódio',()=>done?next():vote?reveal(''):fim('')),controls());
   const [side,...rest]=app.children;
   if(q.k==='Karaokê')rest[1].after(el('progress',{id:'bar',max:+q.r[1],value:audio?.currentTime||0}));
   const main=el('div',{},...app.querySelectorAll(':scope>:not(.rank)'));
   app.replaceChildren(el('div',{className:'game'},main,side));
   draw();
  }
- function miss(text,said){const id=holder;holder=null;last=said?{id,text:said}:null;fx(S.players[id],false);msg=text;ref.update({turn:null,answer:null});audio?.play().catch(()=>{});render()}
+ function miss(text,said){const id=holder;holder=null;last=said?{id,text:said}:null;fx(S.players[id],false);msg=text;tries[id]=(tries[id]||0)+1;ref.update({turn:null,answer:null,['locked/'+id]:tries[id]>=3?-1:5*tries[id]});audio?.play().catch(()=>{});render()}
  function win(id,v,oque){const p=S.players[id];done=true;holder=null;fx(p,true,oque&&` acertou ${oque}! +${v}`);const st=stats[id]=stats[id]||{n:0,m:0,t:99};st.n++;if(q.k==='Músicas'||q.k==='Karaokê')st.m++;st.t=Math.min(st.t,buzzed);ref.child('players/'+id+'/pts').set((p.pts||0)+v);reveal(oque?`${p.nome} acertou ${oque}: +${v} pontos!`:`${p.nome} ganhou ${v} pontos!`,2500)}
  function reveal(text,ms){calar();done=true;holder=null;vote=null;audio?.pause();msg=`${text} Resposta: ${q.r[0]}${q.k==='Músicas'?', de '+q.r[1]:''}.`;ref.update({vote:null,votes:null,turn:null,answer:null,state:{phase:'done',n}});render();
   const cur=q;setTimeout(()=>{if(mode==='game'&&q===cur&&done)next()},ms||(q.flash?3000:q.k==='Karaokê'?15000:6000))}
@@ -680,7 +698,8 @@ const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').re
 function dist(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(c[j-1]+1,p[j]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}return p[b.length]}
 const near=(said,r)=>{const s=norm(said);return r.some(a=>{a=norm(a);return dist(s,a)<=a.length*.45||a.split(' ').some(w=>w.length>3&&s.split(' ').includes(w))})};
 // aceita a resposta no meio de uma frase, mesmo com pequenos erros (ex.: "deixar" em vez de "deixa")
-const match=(said,r)=>{const s=norm(said),w=s.split(' ');return r.some(a=>{a=norm(a);const tol=Math.floor(a.length/5),k=a.split(' ').length;
+const semArtigo=a=>norm(a).replace(/^(o|a|os|as|the) /,'');
+const match=(said,r)=>{if(r.some(a=>semArtigo(a)===semArtigo(said)))return true;const s=norm(said),w=s.split(' ');return r.some(a=>{a=norm(a);const tol=Math.floor(a.length/5),k=a.split(' ').length;
  if((' '+s+' ').includes(' '+a+' ')||dist(s,a)<=tol)return true;
  if(a.length<8)return false;
  return[k-1,k,k+1].some(n=>n>0&&w.some((_,i)=>i+n<=w.length&&dist(w.slice(i,i+n).join(' '),a)<=tol))})};
@@ -733,13 +752,17 @@ function phone(){
   const save=foto=>{editing=false;ref.child('players/'+me).update({nome:nome.value.trim(),foto}).then(show)};
   app.replaceChildren(el('h1',{textContent:'Seu perfil'}),nome,el('p',{},'Foto (opcional) ',file),btn('Salvar',()=>{
    const v=nome.value.trim();if(!v)return nome.focus();
-   if(Object.entries(S.players||{}).some(([id,p])=>id!==me&&norm(p.nome)===norm(v)))return alert('Já tem alguém com esse nome.');
+   const igual=Object.entries(S.players||{}).find(([id,p])=>id!==me&&norm(p.nome)===norm(v));
+   if(igual){if(confirm('Já existe esse nome. É você voltando?')){store('id',igual[0]);location.reload()}return}
    const f=file.files[0];if(!f)return save(old?.foto||null);
    const i=new Image();i.onload=()=>{const c=el('canvas',{width:128,height:128}),m=Math.min(i.width,i.height);c.getContext('2d').drawImage(i,(i.width-m)/2,(i.height-m)/2,m,m,0,0,128,128);save(c.toDataURL('image/jpeg',.8))};
    i.onerror=()=>alert('Não consegui abrir essa foto.');i.src=URL.createObjectURL(f)}))}
  function show(){if(editing)return;
   if(!S.state)return app.replaceChildren(el('p',{textContent:'Procurando a sala… Confira se ela está aberta na TV.'}));
   const p=S.players?.[me];if(!p)return profile();
+  if(!S.players[S.host])return void ref.child('host').set(me);
+  const manda=(t,c)=>btn(t,()=>ref.child('cmd').set(c));
+  const painel=()=>S.host!==me?'':el('div',{className:'box'},el('p',{textContent:'🎛️ Controle do anfitrião'}),...(S.state.phase==='lobby'?[manda('▶ Começar','c')]:[manda('⏯ Pausar','p'),manda('⏭ Pular','s'),manda('👁 Revelar / Próxima','r')]));
   const mine=S.turn===me,off=S.state.phase!=='ask'||!!S.state.pausa||!!S.turn||!!S.locked?.[me];if(!mine)note='';
   const v=S.vote;
   if(v){const yes=ok=>ref.child('votes/'+me).set(ok);
@@ -748,8 +771,8 @@ function phone(){
   const typed=el('input',{placeholder:'Ou digite aqui'});typed.onkeydown=e=>{if(e.key==='Enter'&&typed.value.trim())send([typed.value])};
   app.replaceChildren(face(p,`: ${p.pts||0} pontos`),el('br'),
    mine&&S.state.k==='Karaokê'?el('p',{className:'msg',textContent:'Sua vez! Cante bem alto para a sala.'}):mine?el('div',{},el('p',{className:'msg',textContent:note||'Sua vez! Fale a resposta.'}),btn('🎤 Falar',()=>listen(),{className:'big'}),typed)
-    :btn(S.locked?.[me]?'Errou':'Eu sei!',()=>ref.child('turn').transaction(v=>v?undefined:me),{className:'big',disabled:off}),
-   el('br'),S.state.phase==='lobby'?btn('Editar nome ou foto',profile):'')}
+    :btn(S.locked?.[me]>0?`Aguarde ${S.locked[me]} s`:S.locked?.[me]?'Sem mais palpites':'Eu sei!',()=>ref.child('turn').transaction(v=>v?undefined:me),{className:'big',disabled:off}),
+   el('br'),S.state.phase==='lobby'?btn('Editar nome ou foto',profile):'',painel())}
 }
 </script>
 </html>
